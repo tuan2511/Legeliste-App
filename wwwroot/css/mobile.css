@@ -104,7 +104,8 @@ canvas:not([style]) {
     [class*="max-w-xl"] {
         width: calc(100vw - 2rem) !important;
         max-width: calc(100vw - 2rem) !important;
-        max-height: 90vh;
+        /* sichtbare Höhe statt 90vh: vh ist auf Chrome/Android größer als der sichtbare Bereich */
+        max-height: calc(var(--vvh, 100dvh) - 2rem);
         overflow-y: auto;
         margin: 1rem;
     }

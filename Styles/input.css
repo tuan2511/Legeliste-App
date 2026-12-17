@@ -123,6 +123,10 @@
    scrollt der Hintergrund, und der Dialog wird per margin:auto nur dann mittig
    gesetzt, wenn genug Platz ist. */
 .modal-overlay {
+    /* Nur den wirklich sichtbaren Bereich abdecken (siehe js/theme.js). */
+    top: var(--vvt, 0px);
+    bottom: auto;
+    height: var(--vvh, 100dvh);
     overflow-y: auto;
     /* Wischen im Dialog soll nicht die Seite dahinter bewegen. */
     overscroll-behavior: contain;
