@@ -84,7 +84,7 @@
         // erfassten Woche etwas zeigt und nicht auf die Admin-Freigabe wartet.
         allHistoryEntries = await context.DailyEntries
             .Include(e => e.Stall)
-            .Where(e => e.Status == EntryStatus.Freigegeben || e.Status == EntryStatus.WartetAufFreigabe)
+            .Where(e => (e.Status == EntryStatus.Freigegeben || e.Status == EntryStatus.WartetAufFreigabe) && e.DurchgangId == null) // laufender Durchgang
             .OrderBy(e => e.Date)
             .AsNoTracking()
             .ToListAsync();

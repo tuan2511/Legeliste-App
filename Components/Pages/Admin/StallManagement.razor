@@ -5,6 +5,8 @@
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(Roles = "Admin")]
 @inject IDbContextFactory<AppDbContext> DbFactory
+@inject LegelisteApp.Services.ExportService ExportService
+@inject IJSRuntime JS
 @rendermode InteractiveServer
 
 <PageTitle>Stammtdaten: Ställe</PageTitle>
@@ -103,7 +105,10 @@
                         {
                             <tr class="hover:bg-slate-50/50 transition-colors">
                                 <td class="px-6 py-4 font-mono text-slate-400">@stall.Id</td>
-                                <td class="px-6 py-4 font-medium text-slate-900">@stall.Name</td>
+                                <td class="px-6 py-4">
+                                    <div class="font-medium text-slate-900">@stall.Name</div>
+                                    <div class="text-xs text-slate-500">Durchgang: @AktuellerDurchgangName(stall)</div>
+                                </td>
                                 <td class="px-6 py-4 text-right text-slate-600">@stall.AnfangsbestandTiere.ToString("N0")</td>
                                 <td class="px-6 py-4 text-right">
                                     @if (stall.AusstallungsDatum is DateTime ausDatum)
@@ -119,6 +124,10 @@
                                 <td class="px-6 py-4 text-slate-600">@(stall.FutterWasserZyklusTage is int t && t > 1 ? $"alle {t} Tage" : "täglich")</td>
                                 <td class="px-6 py-4">
                                     <div class="flex justify-center gap-2">
+                                        @if (stall.AusstallungsDatum != null)
+                                        {
+                                            <button class="rounded-lg bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700" @onclick="() => StartNeuerDurchgang(stall)">Neuer Durchgang</button>
+                                        }
                                         <button class="p-1.5 text-slate-400 hover:text-blue-600 transition-colors" @onclick="() => StartEdit(stall)">
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                         </button>
@@ -139,9 +148,99 @@
                 </table>
             </div>
         </div>
+
+        <!-- Archiv abgeschlossener Durchgänge (Notion: "Stallseite") -->
+        <div class="mt-6 rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div class="border-b border-slate-100 bg-slate-50/50 px-6 py-4 flex justify-between items-center">
+                <h3 class="text-base font-semibold text-slate-900">Archiv: frühere Durchgänge</h3>
+                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">@archiv.Count Durchgänge</span>
+            </div>
+            @if (!string.IsNullOrEmpty(archivMessage))
+            {
+                <div class="mx-6 mt-4 rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-700">@archivMessage</div>
+            }
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="bg-slate-50/80 text-slate-500 border-b border-slate-200 uppercase text-[10px] font-bold tracking-wider">
+                            <th class="px-6 py-3">Durchgang</th>
+                            <th class="px-6 py-3">Zeitraum</th>
+                            <th class="px-6 py-3 text-right">Anfangsbestand</th>
+                            <th class="px-6 py-3 text-right">Verluste</th>
+                            <th class="px-6 py-3 text-right">Eier gesamt</th>
+                            <th class="px-6 py-3 text-right">Einträge</th>
+                            <th class="px-6 py-3 text-center">Export</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach (var d in archiv)
+                        {
+                            <tr class="hover:bg-slate-50/50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="font-medium text-slate-900">@d.Name</div>
+                                    <div class="text-xs text-slate-500">@d.StallName</div>
+                                </td>
+                                <td class="px-6 py-4 text-slate-600">@d.Einstallungsdatum.ToString("dd.MM.yyyy") – @(d.AusstallungsDatum?.ToString("dd.MM.yyyy") ?? "?")</td>
+                                <td class="px-6 py-4 text-right text-slate-600">@d.Anfangsbestand.ToString("N0")</td>
+                                <td class="px-6 py-4 text-right text-slate-600">@d.Verluste.ToString("N0") (@(d.Anfangsbestand > 0 ? ((double)d.Verluste / d.Anfangsbestand * 100).ToString("0.#") : "0") %)</td>
+                                <td class="px-6 py-4 text-right text-slate-600">@d.Eier.ToString("N0")</td>
+                                <td class="px-6 py-4 text-right text-slate-600">@d.Eintraege</td>
+                                <td class="px-6 py-4 text-center">
+                                    <button class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50" @onclick="() => ExportDurchgang(d.Id, d.Name)">Excel</button>
+                                </td>
+                            </tr>
+                        }
+                        @if (archiv.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="7" class="px-6 py-8 text-center text-slate-400 italic">Noch keine abgeschlossenen Durchgänge. Ein Durchgang kommt ins Archiv, wenn nach dem Ausstallen ein neuer Durchgang gestartet wird.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
     }
 </div>
+
+@if (neuerDurchgangStall != null)
+{
+    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="w-full max-w-lg rounded-xl bg-white shadow-2xl overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-slate-900">Neuer Durchgang: @neuerDurchgangStall.Name</h3>
+                <button @onclick="() => neuerDurchgangStall = null" class="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="rounded-lg border border-blue-100 bg-blue-50/50 p-3 text-xs text-blue-700">
+                    Der bisherige Durchgang „@AktuellerDurchgangName(neuerDurchgangStall)“ (ausgestallt am @neuerDurchgangStall.AusstallungsDatum?.ToString("dd.MM.yyyy")) kommt mit allen Einträgen ins Archiv.
+                    Einstallungsdatum und Anfangsbestand können danach nicht mehr geändert werden.
+                </p>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Name des Durchgangs</label>
+                    <input class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="ndName" />
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Einstallungsdatum</label>
+                    <input type="date" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="ndEinstallungsdatum" @bind:after="AktualisiereNdName" />
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Anfangsbestand Tiere</label>
+                    <input type="number" min="1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="ndAnfangsbestand" />
+                </div>
+                @if (!string.IsNullOrEmpty(ndMessage))
+                {
+                    <div class="rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-700">@ndMessage</div>
+                }
+            </div>
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
+                <button class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-900" @onclick="() => neuerDurchgangStall = null">Abbrechen</button>
+                <button class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-sm transition-colors" @onclick="SaveNeuerDurchgang">Durchgang starten</button>
+            </div>
+        </div>
+    </div>
+}
 
 @if (editingStall != null)
 {
@@ -157,13 +256,20 @@
                     <input class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingStall.Name" />
                 </div>
                 <div class="space-y-1">
-                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Anfangsbestand</label>
-                    <input type="number" min="0" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingStall.AnfangsbestandTiere" />
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Name des Durchgangs</label>
+                    <input class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingStall.DurchgangName" />
                 </div>
-                <div class="space-y-1">
-                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Einstallungsdatum</label>
-                    <input type="date" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingStall.Einstallungsdatum" />
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Anfangsbestand</span>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-sm text-slate-600">@editingStall.AnfangsbestandTiere.ToString("N0")</div>
+                    </div>
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Einstallungsdatum</span>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-sm text-slate-600">@editingStall.Einstallungsdatum.ToString("dd.MM.yyyy")</div>
+                    </div>
                 </div>
+                <p class="text-[11px] text-slate-500">Anfangsbestand und Einstallungsdatum sind fest. Für neue Tiere: ausstallen und „Neuer Durchgang“ starten.</p>
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futter-/Wasser-Zyklus</label>
                     <select @bind="editingStallZyklusTage" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20">
@@ -223,6 +329,16 @@
     private string editStallMessage = "";
     private bool editIstAusgestallt = false;
     private Dictionary<int, int> aktuellerBestand = new();
+
+    // Durchgänge (Notion: "Stallseite")
+    private record ArchivZeile(int Id, string Name, string StallName, DateTime Einstallungsdatum, DateTime? AusstallungsDatum, int Anfangsbestand, int Verluste, int Eier, int Eintraege);
+    private List<ArchivZeile> archiv = new();
+    private string archivMessage = "";
+    private Stall? neuerDurchgangStall;
+    private string ndName = "";
+    private DateTime ndEinstallungsdatum = DateTime.Today;
+    private int ndAnfangsbestand;
+    private string ndMessage = "";
     private bool showDeleteConfirm = false;
     private int deleteStallId = 0;
     private bool isLoading = true;
@@ -241,13 +357,124 @@
 
         // Aktueller Bestand = Anfangsbestand - (Verluste - Zugänge) aus freigegebenen Einträgen, wie im Dashboard
         var changes = await context.DailyEntries
-            .Where(e => e.Status == EntryStatus.Freigegeben)
+            .Where(e => e.Status == EntryStatus.Freigegeben && e.DurchgangId == null)
             .GroupBy(e => e.StallId)
             .Select(g => new { StallId = g.Key, Net = g.Sum(e => (e.Verluste ?? 0) - (e.ZugaengeTiere ?? 0)) })
             .ToListAsync();
         aktuellerBestand = stalls.ToDictionary(
             s => s.Id,
             s => s.AnfangsbestandTiere - (changes.FirstOrDefault(c => c.StallId == s.Id)?.Net ?? 0));
+
+        var summen = await context.DailyEntries
+            .Where(e => e.DurchgangId != null && e.Status == EntryStatus.Freigegeben)
+            .GroupBy(e => e.DurchgangId!.Value)
+            .Select(g => new
+            {
+                Id = g.Key,
+                Verluste = g.Where(e => !e.IstAusgestallt).Sum(e => e.Verluste ?? 0),
+                Eier = g.Sum(e => (e.Eier1Wahl ?? 0) + (e.Eier2Wahl ?? 0)),
+                Anzahl = g.Count()
+            })
+            .ToListAsync();
+        archiv = (await context.StallDurchgaenge.Include(d => d.Stall).OrderByDescending(d => d.AusstallungsDatum).ToListAsync())
+            .Select(d =>
+            {
+                var sum = summen.FirstOrDefault(x => x.Id == d.Id);
+                return new ArchivZeile(d.Id, d.Name, d.Stall?.Name ?? "", d.Einstallungsdatum, d.AusstallungsDatum,
+                    d.AnfangsbestandTiere, sum?.Verluste ?? 0, sum?.Eier ?? 0, sum?.Anzahl ?? 0);
+            })
+            .ToList();
+    }
+
+    private static string AutoDurchgangName(string stallName, DateTime einstallung, int nummerImJahr) =>
+        $"{stallName} – {einstallung:yyyy}/{nummerImJahr}";
+
+    private static string AktuellerDurchgangName(Stall stall) =>
+        string.IsNullOrWhiteSpace(stall.DurchgangName) ? AutoDurchgangName(stall.Name, stall.Einstallungsdatum, 1) : stall.DurchgangName;
+
+    private void StartNeuerDurchgang(Stall stall)
+    {
+        neuerDurchgangStall = stall;
+        ndEinstallungsdatum = DateTime.Today;
+        ndAnfangsbestand = stall.AnfangsbestandTiere;
+        ndMessage = "";
+        AktualisiereNdName();
+    }
+
+    private void AktualisiereNdName()
+    {
+        if (neuerDurchgangStall == null) return;
+        var jahr = ndEinstallungsdatum.Year;
+        var nummer = archiv.Count(a => a.StallName == neuerDurchgangStall.Name && a.Einstallungsdatum.Year == jahr)
+                     + (neuerDurchgangStall.Einstallungsdatum.Year == jahr ? 1 : 0) + 1;
+        ndName = AutoDurchgangName(neuerDurchgangStall.Name, ndEinstallungsdatum, nummer);
+    }
+
+    private async Task SaveNeuerDurchgang()
+    {
+        if (neuerDurchgangStall == null) return;
+        ndMessage = "";
+        if (string.IsNullOrWhiteSpace(ndName)) { ndMessage = "Bitte einen Namen eingeben."; return; }
+        if (ndAnfangsbestand <= 0) { ndMessage = "Der Anfangsbestand muss größer als 0 sein."; return; }
+        if (neuerDurchgangStall.AusstallungsDatum is not DateTime aus) { ndMessage = "Der Stall muss zuerst ausgestallt werden."; return; }
+        if (ndEinstallungsdatum.Date <= aus.Date) { ndMessage = $"Das Einstallungsdatum muss nach dem Ausstallungsdatum ({aus:dd.MM.yyyy}) liegen."; return; }
+
+        using var context = await DbFactory.CreateDbContextAsync();
+        using var tx = await context.Database.BeginTransactionAsync();
+        var dbStall = await context.Stalls.FindAsync(neuerDurchgangStall.Id);
+        if (dbStall == null) { neuerDurchgangStall = null; return; }
+
+        var alt = new StallDurchgang
+        {
+            StallId = dbStall.Id,
+            Name = AktuellerDurchgangName(dbStall),
+            Einstallungsdatum = dbStall.Einstallungsdatum,
+            AusstallungsDatum = dbStall.AusstallungsDatum,
+            AnfangsbestandTiere = dbStall.AnfangsbestandTiere,
+            ArchiviertAm = DateTime.Now
+        };
+        context.StallDurchgaenge.Add(alt);
+        await context.SaveChangesAsync();
+
+        // Alle Einträge des laufenden Durchgangs dem archivierten Durchgang zuordnen
+        await context.DailyEntries
+            .Where(e => e.StallId == dbStall.Id && e.DurchgangId == null)
+            .ExecuteUpdateAsync(u => u.SetProperty(e => e.DurchgangId, alt.Id));
+
+        dbStall.DurchgangName = ndName.Trim();
+        dbStall.Einstallungsdatum = ndEinstallungsdatum.Date;
+        dbStall.AnfangsbestandTiere = ndAnfangsbestand;
+        dbStall.AusstallungsDatum = null;
+        await context.SaveChangesAsync();
+        await tx.CommitAsync();
+
+        neuerDurchgangStall = null;
+        await LoadStallsAsync();
+    }
+
+    private async Task ExportDurchgang(int durchgangId, string name)
+    {
+        archivMessage = "";
+        try
+        {
+            using var context = await DbFactory.CreateDbContextAsync();
+            var entries = await context.DailyEntries
+                .Include(e => e.Stall)
+                .Where(e => e.DurchgangId == durchgangId && e.Status == EntryStatus.Freigegeben)
+                .OrderBy(e => e.Date)
+                .ToListAsync();
+            if (entries.Count == 0) { archivMessage = "Dieser Durchgang hat keine freigegebenen Einträge."; return; }
+
+            var excel = await ExportService.GenerateExcelAsync(entries);
+            using var stream = new MemoryStream(excel);
+            using var streamRef = new DotNetStreamReference(stream);
+            var dateiName = string.Concat($"Legeliste_{name}.xlsx".Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+            await JS.InvokeVoidAsync("downloadFileFromStream", dateiName, streamRef);
+        }
+        catch (Exception ex)
+        {
+            archivMessage = $"Fehler beim Export: {ex.Message}";
+        }
     }
 
     private void OnAusgestalltChanged(ChangeEventArgs e)
@@ -262,6 +489,7 @@
         if (string.IsNullOrWhiteSpace(newStall.Name)) return;
 
         newStall.FutterWasserZyklusTage = newStallZyklusTage > 1 ? newStallZyklusTage : null;
+        newStall.DurchgangName = AutoDurchgangName(newStall.Name.Trim(), newStall.Einstallungsdatum, 1);
 
         using var context = await DbFactory.CreateDbContextAsync();
         context.Stalls.Add(newStall);
@@ -281,7 +509,8 @@
             AnfangsbestandTiere = stall.AnfangsbestandTiere,
             Einstallungsdatum = stall.Einstallungsdatum,
             FutterWasserZyklusTage = stall.FutterWasserZyklusTage,
-            AusstallungsDatum = stall.AusstallungsDatum
+            AusstallungsDatum = stall.AusstallungsDatum,
+            DurchgangName = AktuellerDurchgangName(stall)
         };
         editIstAusgestallt = stall.AusstallungsDatum != null;
         editingStallZyklusTage = stall.FutterWasserZyklusTage ?? 1;
@@ -309,8 +538,7 @@
         if (dbStall != null)
         {
             dbStall.Name = editingStall.Name;
-            dbStall.AnfangsbestandTiere = editingStall.AnfangsbestandTiere;
-            dbStall.Einstallungsdatum = editingStall.Einstallungsdatum;
+            dbStall.DurchgangName = string.IsNullOrWhiteSpace(editingStall.DurchgangName) ? null : editingStall.DurchgangName.Trim();
             dbStall.FutterWasserZyklusTage = editingStallZyklusTage > 1 ? editingStallZyklusTage : null;
             dbStall.AusstallungsDatum = editIstAusgestallt ? editingStall.AusstallungsDatum?.Date : null;
             await context.SaveChangesAsync();

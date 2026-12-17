@@ -14,6 +14,7 @@ public class AppDbContext : DbContext
     public DbSet<Stall> Stalls { get; set; }
     public DbSet<DailyEntry> DailyEntries { get; set; }
     public DbSet<FeedDelivery> FeedDeliveries { get; set; }
+    public DbSet<StallDurchgang> StallDurchgaenge { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -23,5 +24,12 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<DailyEntry>()
             .HasIndex(e => new { e.StallId, e.Date })
             .IsUnique();
+
+        // Archivierte Einträge bleiben erhalten, auch wenn ein Durchgang gelöscht würde
+        modelBuilder.Entity<DailyEntry>()
+            .HasOne(e => e.Durchgang)
+            .WithMany(d => d.DailyEntries)
+            .HasForeignKey(e => e.DurchgangId)
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

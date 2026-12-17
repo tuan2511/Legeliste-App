@@ -727,7 +727,7 @@
             .Include(e => e.Stall)
             .Include(e => e.Creator)
             .Include(e => e.ApprovedBy)
-            .Where(e => e.Status == EntryStatus.Freigegeben)
+            .Where(e => e.Status == EntryStatus.Freigegeben && e.DurchgangId == null) // nur laufende Durchgänge; alte stehen im Archiv
             .OrderByDescending(e => e.Date)
             .AsNoTracking()
             .ToListAsync();
@@ -1034,7 +1034,7 @@
             using var context = await DbFactory.CreateDbContextAsync();
             var entriesToExport = await context.DailyEntries
                 .Include(e => e.Stall)
-                .Where(e => e.Status == EntryStatus.Freigegeben)
+                .Where(e => e.Status == EntryStatus.Freigegeben && e.DurchgangId == null)
                 .OrderBy(e => e.StallId)
                 .ThenBy(e => e.Date)
                 .ToListAsync();

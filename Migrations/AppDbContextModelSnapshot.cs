@@ -78,6 +78,9 @@ namespace LegelisteApp.Migrations
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("DurchgangId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("Eier1Wahl")
                         .HasColumnType("int");
 
@@ -145,6 +148,8 @@ namespace LegelisteApp.Migrations
 
                     b.HasIndex("CreatorId");
 
+                    b.HasIndex("DurchgangId");
+
                     b.HasIndex("StallId", "Date")
                         .IsUnique();
 
@@ -193,6 +198,10 @@ namespace LegelisteApp.Migrations
                     b.Property<DateTime?>("AusstallungsDatum")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DurchgangName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<DateTime>("Einstallungsdatum")
                         .HasColumnType("datetime2");
 
@@ -207,6 +216,41 @@ namespace LegelisteApp.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Stalls");
+                });
+
+            modelBuilder.Entity("LegelisteApp.Data.Models.StallDurchgang", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AnfangsbestandTiere")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ArchiviertAm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("AusstallungsDatum")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Einstallungsdatum")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("StallId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StallId");
+
+                    b.ToTable("StallDurchgaenge");
                 });
 
             modelBuilder.Entity("LegelisteApp.Data.Models.User", b =>
@@ -252,6 +296,11 @@ namespace LegelisteApp.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("LegelisteApp.Data.Models.StallDurchgang", "Durchgang")
+                        .WithMany("DailyEntries")
+                        .HasForeignKey("DurchgangId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("LegelisteApp.Data.Models.Stall", "Stall")
                         .WithMany("DailyEntries")
                         .HasForeignKey("StallId")
@@ -261,6 +310,8 @@ namespace LegelisteApp.Migrations
                     b.Navigation("ApprovedBy");
 
                     b.Navigation("Creator");
+
+                    b.Navigation("Durchgang");
 
                     b.Navigation("Stall");
                 });
@@ -274,7 +325,25 @@ namespace LegelisteApp.Migrations
                     b.Navigation("Stall");
                 });
 
+            modelBuilder.Entity("LegelisteApp.Data.Models.StallDurchgang", b =>
+                {
+                    b.HasOne("LegelisteApp.Data.Models.Stall", "Stall")
+                        .WithMany("Durchgaenge")
+                        .HasForeignKey("StallId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Stall");
+                });
+
             modelBuilder.Entity("LegelisteApp.Data.Models.Stall", b =>
+                {
+                    b.Navigation("DailyEntries");
+
+                    b.Navigation("Durchgaenge");
+                });
+
+            modelBuilder.Entity("LegelisteApp.Data.Models.StallDurchgang", b =>
                 {
                     b.Navigation("DailyEntries");
                 });

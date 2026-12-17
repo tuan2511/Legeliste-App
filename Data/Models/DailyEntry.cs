@@ -103,6 +103,12 @@ public class DailyEntry
 
     public bool IstAusgestallt { get; set; } = false;
 
+    /// <summary>Archivierter Durchgang, zu dem der Eintrag gehört. Null = laufender Durchgang des Stalls.</summary>
+    public int? DurchgangId { get; set; }
+
+    [ForeignKey(nameof(DurchgangId))]
+    public StallDurchgang? Durchgang { get; set; }
+
     public bool HasNegativeValues() =>
         Verluste < 0 || Eier1Wahl < 0 || Eier2Wahl < 0 || ZugaengeTiere < 0 ||
         FutterKg < 0 || WasserLiter < 0 || FutterlieferungKg < 0 ||

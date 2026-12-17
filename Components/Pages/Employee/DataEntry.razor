@@ -565,7 +565,8 @@
         
         var exists = await context.DailyEntries.AnyAsync(e => 
             e.StallId == model.StallId && 
-            e.Date.Date == previousDay.Date);
+            e.Date.Date == previousDay.Date &&
+            e.DurchgangId == null);
             
         missingPreviousDayData = !exists;
     }

@@ -11,6 +11,10 @@ public class Stall
     [StringLength(100)]
     public required string Name { get; set; }
 
+    /// <summary>Name des laufenden Durchgangs, z. B. "Stall A – 2026/1". Null bei Altdaten.</summary>
+    [StringLength(100)]
+    public string? DurchgangName { get; set; }
+
     [Required]
     [Range(0, int.MaxValue, ErrorMessage = "Der Anfangsbestand darf nicht negativ sein.")]
     public int AnfangsbestandTiere { get; set; }
@@ -30,4 +34,5 @@ public class Stall
 
     // Navigation property
     public ICollection<DailyEntry> DailyEntries { get; set; } = new List<DailyEntry>();
+    public ICollection<StallDurchgang> Durchgaenge { get; set; } = new List<StallDurchgang>();
 }
