@@ -217,7 +217,7 @@
                                 }
                             }
                         </div>
-                        <button class="shrink-0 rounded-lg border border-orange-300 bg-white px-3 py-1.5 text-xs font-medium text-orange-800 hover:bg-orange-100" @onclick="() => KonfliktErledigt(k.Id)">Erledigt</button>
+                        <button class="shrink-0 rounded-lg border border-orange-300 bg-white px-3 py-2.5 sm:py-1.5 text-xs font-medium text-orange-800 hover:bg-orange-100" @onclick="() => KonfliktErledigt(k.Id)">Erledigt</button>
                     </div>
                 }
             </div>
@@ -231,7 +231,7 @@
                 <h3 class="text-base font-semibold text-amber-900">Offene Freigaben (@pendingEntries.Count)</h3>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
+                <table style="--tabelle-bg: var(--color-amber-50); --tabelle-kopf-bg: color-mix(in oklab, var(--color-amber-100) 30%, var(--color-amber-50))" class="tabelle-aktionen w-full text-left text-sm">
                     <thead class="bg-amber-100/30 text-amber-900 border-b border-amber-200">
                         <tr>
                             <th class="px-4 py-3 font-medium">Datum</th>
@@ -254,24 +254,24 @@
                                 </td>
                                 <td class="px-4 py-3">@entry.Stall?.Name</td>
                                 <td class="px-4 py-3 text-center">
-                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Verluste" placeholder="0" /> }
+                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-2 sm:py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Verluste" placeholder="0" /> }
                                     else { <span>@entry.Verluste</span> }
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.ZugaengeTiere" placeholder="0" /> }
+                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-2 sm:py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.ZugaengeTiere" placeholder="0" /> }
                                     else { <span>@(entry.ZugaengeTiere ?? 0)</span> }
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Eier1Wahl" placeholder="0" /> }
+                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-2 sm:py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Eier1Wahl" placeholder="0" /> }
                                     else { <span>@entry.Eier1Wahl</span> }
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Eier2Wahl" placeholder="0" /> }
+                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-2 sm:py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Eier2Wahl" placeholder="0" /> }
                                     else { <span>@entry.Eier2Wahl</span> }
                                 </td>
                                 <td class="px-4 py-3 text-center">
                                     <div class="flex flex-col items-center">
-                                        @if (isAdmin) { <input type="number" min="0" step="0.1" class="w-20 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.FutterKg" placeholder="0" /> }
+                                        @if (isAdmin) { <input type="number" min="0" step="0.1" class="w-20 rounded border-amber-200 px-2 py-2 sm:py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.FutterKg" placeholder="0" /> }
                                         else { <span>@((entry.FutterKg ?? 0).ToString("N1"))</span> }
                                         @if (entry.FutterlieferungKg.HasValue)
                                         {
@@ -282,7 +282,7 @@
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    @if (isAdmin) { <input type="number" min="0" step="0.1" class="w-20 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.WasserLiter" placeholder="0" /> }
+                                    @if (isAdmin) { <input type="number" min="0" step="0.1" class="w-20 rounded border-amber-200 px-2 py-2 sm:py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.WasserLiter" placeholder="0" /> }
                                     else { <span>@((entry.WasserLiter ?? 0).ToString("N1"))</span> }
                                 </td>
                                 <td class="px-4 py-3">
@@ -325,17 +325,17 @@
         </div>
         
         <div class="p-4 bg-slate-50 border-b border-slate-100 flex flex-wrap gap-4 items-end">
-            <select class="block rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700" @bind="filterStallId" @bind:after="ApplyFilter">
+            <select class="block rounded-lg border border-slate-200 bg-white px-3 py-2 sm:py-1.5 text-xs text-slate-700" @bind="filterStallId" @bind:after="ApplyFilter">
                 <option value="0">Alle Ställe</option>
                 @foreach (var s in allStalls) { <option value="@s.Id">@s.Name</option> }
             </select>
-            <input type="date" class="block rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700" @bind="filterFrom" @bind:after="ApplyFilter" />
-            <input type="date" class="block rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700" @bind="filterTo" @bind:after="ApplyFilter" />
-            <button class="text-xs font-medium text-slate-500 hover:text-slate-900" @onclick="ResetFilter">Reset</button>
+            <input type="date" class="block rounded-lg border border-slate-200 bg-white px-3 py-2 sm:py-1.5 text-xs text-slate-700" @bind="filterFrom" @bind:after="ApplyFilter" />
+            <input type="date" class="block rounded-lg border border-slate-200 bg-white px-3 py-2 sm:py-1.5 text-xs text-slate-700" @bind="filterTo" @bind:after="ApplyFilter" />
+            <button class="px-2 py-2 text-xs font-medium text-slate-500 hover:text-slate-900" @onclick="ResetFilter">Zurücksetzen</button>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
+            <table class="tabelle-aktionen w-full text-left text-sm">
                 <thead>
                     <tr class="bg-slate-50/80 text-slate-500 border-b border-slate-200">
                         <th class="px-3 py-3 text-[10px] font-bold uppercase tracking-wider">Datum</th>
@@ -427,7 +427,7 @@
                     <h3 class="text-base font-bold text-slate-900">Eintrag bearbeiten</h3>
                     <p class="text-xs text-slate-500 mt-0.5">@editingEntry.Date.ToShortDateString() – @editingEntry.Stall?.Name</p>
                 </div>
-                <button @onclick="() => editingEntry = null" class="p-1 text-slate-400 hover:text-slate-600 transition-colors">
+                <button @onclick="() => editingEntry = null" aria-label="Schließen" class="p-1 text-slate-400 hover:text-slate-600 transition-colors">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -586,7 +586,7 @@
                         <h3 class="text-base font-bold text-slate-900">Lieferung ins Silo eintragen</h3>
                         <p class="text-xs text-slate-500">Lieferungen an die Ställe kommen über das Formular.</p>
                     </div>
-                    <button @onclick="() => showFeedModal = false" class="p-1 text-slate-400 hover:text-slate-600 transition-colors">
+                    <button @onclick="() => showFeedModal = false" aria-label="Schließen" class="p-1 text-slate-400 hover:text-slate-600 transition-colors">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>

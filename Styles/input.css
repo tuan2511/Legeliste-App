@@ -114,3 +114,59 @@
 .modal-overlay > * {
     margin-block: auto;
 }
+
+/* Handy: Grid-Spalten dürfen schmaler werden als ihr Inhalt. Ohne das drückt eine breite Tabelle
+   die ganze Spalte (samt Formular daneben) über den Bildschirmrand, statt in ihrem
+   overflow-x-auto-Rahmen zu scrollen. In @layer base, damit min-w-*-Klassen weiter gewinnen. */
+@layer base {
+    .grid > * {
+        min-width: 0;
+    }
+}
+
+/* Handy/Tablet (Finger statt Maus): Symbol-Knöpfe (Bearbeiten, Löschen, Freigeben, Schließen …)
+   bekommen mindestens 40×40 px Tippfläche, Kontrollkästchen werden größer. Optik bleibt gleich,
+   nur die klickbare Fläche wächst. */
+@media (pointer: coarse) {
+    button[title]:not(.w-full), a[title]:not(.w-full), button[aria-label]:not(.w-full) {
+        min-width: 40px;
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    input[type="checkbox"], input[type="radio"] {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+}
+
+/* Handy: Tabellen mit Aktions-Spalte (Bearbeiten, Freigeben, Löschen …) scrollen quer.
+   Die letzte Spalte bleibt dabei rechts stehen, damit die Knöpfe ohne Querscrollen erreichbar sind. */
+.tabelle-aktionen { --tabelle-bg: #fff; }
+html.dark .tabelle-aktionen { --tabelle-bg: var(--dk-card); }
+@media (max-width: 1023px) {
+    .tabelle-aktionen th:last-child,
+    .tabelle-aktionen td:last-child {
+        position: sticky;
+        right: 0;
+        z-index: 1;
+        background-color: var(--tabelle-bg);
+        box-shadow: -8px 0 8px -8px rgb(0 0 0 / 0.25);
+    }
+}
+
+/* Handy: Eingabefelder mindestens 16px Schrift. Kleinere Schrift lässt iPhones beim Antippen
+   automatisch hineinzoomen, danach steht die Seite schief und man muss zurückzoomen. */
+@media (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+        font-size: max(16px, 1em);
+    }
+}
+
+/* Kopfzeile der festen Aktions-Spalte: gleicher Hintergrund wie der Rest der Kopfzeile. */
+@media (max-width: 1023px) {
+    .tabelle-aktionen thead th:last-child {
+        background-color: var(--tabelle-kopf-bg, color-mix(in oklab, var(--color-slate-50) 80%, var(--tabelle-bg)));
+    }
+}

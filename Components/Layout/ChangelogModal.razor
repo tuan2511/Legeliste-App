@@ -9,7 +9,7 @@
         <div class="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white shadow-2xl border border-slate-200 transition-all duration-300 transform scale-100 flex flex-col max-h-[92dvh]">
             <div class="bg-blue-600 px-6 py-6 sm:py-8 text-center text-white relative shrink-0">
                 <div class="absolute top-4 right-4">
-                     <button @onclick="Close" class="text-white/80 hover:text-white transition-colors">
+                     <button @onclick="Close" aria-label="Schließen" class="text-white/80 hover:text-white transition-colors">
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
@@ -148,6 +148,14 @@
                             <div>
                                 <h4 class="font-semibold text-slate-900">Dunkelmodus</h4>
                                 <p class="text-sm text-slate-500">Im Menü unter „Design“: automatisch (wie das Gerät eingestellt ist), hell oder dunkel. Die Wahl gilt für dieses Gerät.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 text-base">📱</div>
+                            <div>
+                                <h4 class="font-semibold text-slate-900">Besser auf dem Handy</h4>
+                                <p class="text-sm text-slate-500">Nichts ragt mehr über den Bildschirmrand. In Tabellen bleiben die Knöpfe (Bearbeiten, Freigeben, Löschen) rechts stehen, auch wenn man zur Seite wischt. Knöpfe sind leichter zu treffen, der Kalender passt ganz auf den Bildschirm und iPhones zoomen beim Tippen in ein Feld nicht mehr hinein.</p>
                             </div>
                         </div>
 

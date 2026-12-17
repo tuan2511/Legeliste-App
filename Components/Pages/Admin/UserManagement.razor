@@ -95,7 +95,7 @@
                 <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">@users.Count Benutzer</span>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
+                <table class="tabelle-aktionen w-full text-left text-sm">
                     <thead>
                         <tr class="bg-slate-50/80 text-slate-500 border-b border-slate-200 uppercase text-[10px] font-bold tracking-wider">
                             <th class="px-6 py-3">ID</th>
@@ -132,7 +132,7 @@
                                         <span class="ml-1 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700" title="Zu viele falsche Passwörter. Bearbeiten und Speichern hebt die Sperre auf.">Gesperrt bis @gesperrtBis.ToLocalTime().ToString("HH:mm")</span>
                                     }
                                 </td>
-                                <td class="px-6 py-4 text-right">
+                                <td class="px-6 py-4 text-right whitespace-nowrap">
                                     @if (!user.Username.Equals("admin", StringComparison.OrdinalIgnoreCase))
                                     {
                                         var localUser = user;
@@ -160,7 +160,7 @@
         <div class="w-full max-w-sm rounded-xl bg-white shadow-2xl overflow-hidden border border-slate-200">
             <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
                 <h3 class="text-base font-bold text-slate-900">Benutzer bearbeiten</h3>
-                <button @onclick="() => editingUser = null" class="p-1 text-slate-400 hover:text-slate-600 transition-colors">
+                <button @onclick="() => editingUser = null" aria-label="Schließen" class="p-1 text-slate-400 hover:text-slate-600 transition-colors">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
