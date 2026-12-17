@@ -420,9 +420,19 @@
         if (ndEinstallungsdatum.Date <= aus.Date) { ndMessage = $"Das Einstallungsdatum muss nach dem Ausstallungsdatum ({aus:dd.MM.yyyy}) liegen."; return; }
 
         using var context = await DbFactory.CreateDbContextAsync();
-        using var tx = await context.Database.BeginTransactionAsync();
-        var dbStall = await context.Stalls.FindAsync(neuerDurchgangStall.Id);
-        if (dbStall == null) { neuerDurchgangStall = null; return; }
+        var stallId = neuerDurchgangStall.Id;
+        var name = ndName.Trim();
+        var einstallung = ndEinstallungsdatum.Date;
+        var bestand = ndAnfangsbestand;
+
+        // Ausführungsstrategie nötig, weil die DB-Verbindung bei kurzen Aussetzern automatisch wiederholt (Azure SQL)
+        var strategie = context.Database.CreateExecutionStrategy();
+        var gefunden = await strategie.ExecuteAsync(async () =>
+        {
+        context.ChangeTracker.Clear();
+        await using var tx = await context.Database.BeginTransactionAsync();
+        var dbStall = await context.Stalls.FindAsync(stallId);
+        if (dbStall == null) return false;
 
         var alt = new StallDurchgang
         {
@@ -441,14 +451,17 @@
             .Where(e => e.StallId == dbStall.Id && e.DurchgangId == null)
             .ExecuteUpdateAsync(u => u.SetProperty(e => e.DurchgangId, alt.Id));
 
-        dbStall.DurchgangName = ndName.Trim();
-        dbStall.Einstallungsdatum = ndEinstallungsdatum.Date;
-        dbStall.AnfangsbestandTiere = ndAnfangsbestand;
+        dbStall.DurchgangName = name;
+        dbStall.Einstallungsdatum = einstallung;
+        dbStall.AnfangsbestandTiere = bestand;
         dbStall.AusstallungsDatum = null;
         await context.SaveChangesAsync();
         await tx.CommitAsync();
+        return true;
+        });
 
         neuerDurchgangStall = null;
+        if (!gefunden) return;
         await LoadStallsAsync();
     }
 

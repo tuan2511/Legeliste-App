@@ -16,7 +16,9 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 var adminSeedPassword = builder.Configuration["AdminSeed:Password"] ?? throw new InvalidOperationException("AdminSeed:Password not configured.");
 
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
-    options.UseSqlServer(connectionString));
+    options.UseSqlServer(connectionString, sql =>
+        // Kurze Verbindungsaussetzer und das Aufwachen einer pausierten Azure-SQL-Datenbank abfangen
+        sql.EnableRetryOnFailure(maxRetryCount: 6, maxRetryDelay: TimeSpan.FromSeconds(15), errorNumbersToAdd: null)));
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
