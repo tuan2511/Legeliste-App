@@ -126,6 +126,10 @@
                                     <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium @(user.IsActive ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700")">
                                         @(user.IsActive ? "Aktiv" : "Inaktiv")
                                     </span>
+                                    @if (user.LockedUntil is DateTime gesperrtBis && gesperrtBis > DateTime.UtcNow)
+                                    {
+                                        <span class="ml-1 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700" title="Zu viele falsche Passwörter. Bearbeiten und Speichern hebt die Sperre auf.">Gesperrt bis @gesperrtBis.ToLocalTime().ToString("HH:mm")</span>
+                                    }
                                 </td>
                                 <td class="px-6 py-4 text-right">
                                     @if (!user.Username.Equals("admin", StringComparison.OrdinalIgnoreCase))
@@ -175,7 +179,7 @@
                 <div class="space-y-1 pt-4 border-t border-slate-100">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Passwort ändern (optional)</label>
                     <input type="password" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editPassword" placeholder="Neues Passwort..." />
-                    <p class="text-xs text-slate-400 mt-1">Leer lassen, um das aktuelle Passwort zu behalten.</p>
+                    <p class="text-xs text-slate-400 mt-1">Leer lassen, um das aktuelle Passwort zu behalten. Mindestens 8 Zeichen. Ein neues Passwort meldet den Benutzer auf allen Geräten ab.</p>
                 </div>
             </div>
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
@@ -196,6 +200,7 @@
 
     private User? editingUser;
     private string editPassword = "";
+    private const int MinPasswortLaenge = 8;
     private bool editIsActive = true;
     private string currentUserName = "";
 
@@ -222,6 +227,11 @@
         if (string.IsNullOrWhiteSpace(newUser.Username) || string.IsNullOrWhiteSpace(password))
         {
             errorMessage = "Benutzername und Passwort sind erforderlich.";
+            return;
+        }
+        if (password.Length < MinPasswortLaenge)
+        {
+            errorMessage = $"Das Passwort muss mindestens {MinPasswortLaenge} Zeichen lang sein.";
             return;
         }
 
@@ -294,7 +304,16 @@
                 return;
             }
 
+            if (!string.IsNullOrWhiteSpace(editPassword) && editPassword.Length < MinPasswortLaenge)
+            {
+                errorMessage = $"Das Passwort muss mindestens {MinPasswortLaenge} Zeichen lang sein.";
+                return;
+            }
+
             dbUser.IsActive = editIsActive;
+            // Speichern durch den Admin hebt eine Sperre nach Fehlversuchen auf
+            dbUser.FailedLoginCount = 0;
+            dbUser.LockedUntil = null;
             
             if (!string.IsNullOrWhiteSpace(editPassword))
             {

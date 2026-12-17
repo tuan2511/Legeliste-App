@@ -93,7 +93,7 @@
         ErrorMessage = null;
         var result = await AuthService.LoginAsync(LoginModel.Username, LoginModel.Password);
 
-        if (result)
+        if (result == AuthService.LoginErgebnis.Erfolgreich)
         {
             var dbFactory = HttpContext?.RequestServices.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<LegelisteApp.Data.AppDbContext>>();
             if (dbFactory != null)
@@ -112,6 +112,10 @@
                 }
             }
             NavigationManager.NavigateTo("/", forceLoad: true);
+        }
+        else if (result == AuthService.LoginErgebnis.Gesperrt)
+        {
+            ErrorMessage = "Zu viele Fehlversuche. Das Konto ist für 15 Minuten gesperrt.";
         }
         else
         {

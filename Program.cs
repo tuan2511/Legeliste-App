@@ -29,14 +29,17 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         // Angemeldet bleiben: 14 Tage, verlängert sich bei Nutzung (Offline-Formular auf dem Handy)
         options.ExpireTimeSpan = TimeSpan.FromDays(14);
         options.SlidingExpiration = true;
-        // Deaktivierte oder gelöschte Benutzer verlieren ihre Anmeldung sofort, nicht erst nach 14 Tagen
+        // Cookie nur über HTTPS (lokal per http erlaubt), nicht per JavaScript lesbar, nicht bei fremden Seiten mitsenden
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        // Deaktivierte/gelöschte Benutzer und solche mit geändertem Passwort oder geänderter Rolle
+        // verlieren ihre Anmeldung sofort, nicht erst nach 14 Tagen (siehe SitzungsStempel)
         options.Events.OnValidatePrincipal = async ctx =>
         {
             if (Path.HasExtension(ctx.Request.Path.Value)) return; // statische Dateien nicht prüfen
-            var idText = ctx.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
             var dbFactory = ctx.HttpContext.RequestServices.GetRequiredService<IDbContextFactory<AppDbContext>>();
-            await using var db = await dbFactory.CreateDbContextAsync();
-            var aktiv = int.TryParse(idText, out var id) && await db.Users.AnyAsync(u => u.Id == id && u.IsActive);
+            var aktiv = ctx.Principal != null && await RevalidierenderAuthStateProvider.IstGueltigAsync(dbFactory, ctx.Principal);
             if (!aktiv)
             {
                 ctx.RejectPrincipal();
@@ -59,6 +62,26 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
     
 builder.Services.AddCascadingAuthenticationState();
+// Offene Blazor-Verbindungen prüfen die Anmeldung alle 5 Minuten neu
+builder.Services.AddScoped<Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider, RevalidierenderAuthStateProvider>();
+
+// Zusätzlich zur Kontosperre: höchstens 20 Anmeldeversuche pro Minute und IP-Adresse
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    // Gilt nur für das Absenden des Anmeldeformulars (POST /login), alles andere bleibt unbegrenzt
+    o.GlobalLimiter = System.Threading.RateLimiting.PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+        HttpMethods.IsPost(ctx.Request.Method) && ctx.Request.Path.Equals("/login", StringComparison.OrdinalIgnoreCase)
+            ? System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+                ctx.Connection.RemoteIpAddress?.ToString() ?? "unbekannt",
+                _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) })
+            : System.Threading.RateLimiting.RateLimitPartition.GetNoLimiter("frei"));
+    o.OnRejected = async (ctx, ct) =>
+    {
+        ctx.HttpContext.Response.ContentType = "text/plain; charset=utf-8";
+        await ctx.HttpContext.Response.WriteAsync("Zu viele Anmeldeversuche. Bitte eine Minute warten.", ct);
+    };
+});
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<ExportService>();
@@ -89,14 +112,28 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// Sicherheits-Header: kein Einbetten in fremde Seiten (Clickjacking), keine Dateityp-Raterei,
+// keine vollständigen Adressen an fremde Seiten, kein Zugriff auf Kamera/Mikrofon/Standort
+app.Use(async (ctx, next) =>
+{
+    var h = ctx.Response.Headers;
+    h["X-Content-Type-Options"] = "nosniff";
+    h["X-Frame-Options"] = "DENY";
+    h["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+    await next();
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.UseAntiforgery();
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+    // Blazor setzt selbst "Content-Security-Policy: frame-ancestors 'self'"; strenger: gar nicht einbetten
+    .AddInteractiveServerRenderMode(o => o.ContentSecurityFrameAncestorsPolicy = "'none'");
 
 app.MapOfflineFormularApi();
 app.MapBackupApi();
@@ -131,11 +168,19 @@ using (var scope = app.Services.CreateScope())
     var currentAdmin = dbContext.Users.FirstOrDefault(u => u.Username == "admin");
     if (currentAdmin != null)
     {
-        // Notfall-Rettung: Admin Account reaktivieren
-        currentAdmin.IsActive = true;
-        var passwordHasher = new Microsoft.AspNetCore.Identity.PasswordHasher<LegelisteApp.Data.Models.User>();
-        currentAdmin.PasswordHash = passwordHasher.HashPassword(currentAdmin, adminSeedPassword);
-        dbContext.SaveChanges();
+        // Notfall-Rettung nur auf Wunsch: Umgebungsvariable AdminSeed__ResetOnStart=true setzt beim Start
+        // das admin-Passwort auf AdminSeed:Password zurück, aktiviert und entsperrt das Konto.
+        // Danach die Variable wieder entfernen. Früher passierte das bei jedem Start; dadurch galt ein im
+        // Programm geändertes admin-Passwort nach dem nächsten Neustart nicht mehr.
+        if (builder.Configuration.GetValue<bool>("AdminSeed:ResetOnStart"))
+        {
+            currentAdmin.IsActive = true;
+            currentAdmin.FailedLoginCount = 0;
+            currentAdmin.LockedUntil = null;
+            var passwordHasher = new Microsoft.AspNetCore.Identity.PasswordHasher<LegelisteApp.Data.Models.User>();
+            currentAdmin.PasswordHash = passwordHasher.HashPassword(currentAdmin, adminSeedPassword);
+            dbContext.SaveChanges();
+        }
 
         var validUserIds = dbContext.Users.Select(u => u.Id).ToList();
 
