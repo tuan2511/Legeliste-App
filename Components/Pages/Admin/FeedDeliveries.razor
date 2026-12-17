@@ -237,7 +237,13 @@
             .OrderByDescending(fd => fd.Date)
             .ToListAsync();
 
-        totalDelivered = deliveries.Sum(d => d.AmountKg);
+        // Zugang für den Betrieb wie im Dashboard: Lieferungen ins Silo (bzw. alte direkte)
+        // + im Formular erfasste Lieferungen an Ställe ohne Silo. Lieferungen an Ställe mit Silo
+        // sind nur Umbuchungen aus dem Silo und ändern den Gesamtbestand nicht.
+        totalDelivered = deliveries.Sum(d => d.AmountKg)
+            + await context.DailyEntries
+                .Where(e => e.Status == EntryStatus.Freigegeben && e.Stall!.SiloId == null)
+                .SumAsync(e => e.FutterlieferungKg ?? 0);
         totalConsumed = await context.DailyEntries
             .Where(e => e.Status == EntryStatus.Freigegeben)
             .SumAsync(e => e.FutterKg ?? 0);
