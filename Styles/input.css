@@ -191,3 +191,17 @@ html.dark .tabelle-aktionen { --tabelle-bg: var(--dk-card); }
         background-color: var(--tabelle-kopf-bg, color-mix(in oklab, var(--color-slate-50) 80%, var(--tabelle-bg)));
     }
 }
+
+/* Handy: Tippen auf Knöpfe (auch gesperrte, z. B. "Zurück" bei Schritt 1) darf keine
+   Textmarkierung und kein "Tippen zum Suchen" von Chrome auslösen. */
+button, [role="button"], label, select, nav a, .modal-overlay h3 {
+    -webkit-user-select: none;
+    user-select: none;
+}
+button:disabled {
+    pointer-events: none;
+}
+/* Überschriften bekommen nach dem Seitenwechsel den Fokus (für Screenreader);
+   das soll ohne sichtbaren Rahmen und ohne Markierung passieren. */
+h1:focus { outline: none; }
+h1 { -webkit-user-select: none; user-select: none; }
