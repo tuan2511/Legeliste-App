@@ -122,10 +122,12 @@
                     Lieferung erfassen
                 </button>
             </div>
-            <div class="p-4 overflow-x-auto chart-container">
+            <div class="p-4 sm:p-6">
                 @if (inventoryHistory.Count > 0)
                 {
-                    @((MarkupString)BuildInventoryChartSvg())
+                    <div class="h-[220px] sm:h-[260px] chart-container">
+                        <canvas id="inventoryChart"></canvas>
+                    </div>
                 }
                 else
                 {
@@ -849,6 +851,7 @@
             runningBalance += dayDelivered - dayConsumed;
             inventoryHistory.Add((day, runningBalance));
         }
+        diagrammeGezeichnet = false; // neue Daten -> nach dem nächsten Rendern neu zeichnen
     }
 
     private async Task SetStatsSubTab(int tab)
@@ -861,10 +864,15 @@
         }
     }
 
+    // Diagramme erst zeichnen, wenn die Daten geladen sind und die Zeichenflächen im DOM stehen.
+    // Beim allerersten Rendern läuft noch der Ladeindikator, dann gibt es die Canvas noch nicht.
+    private bool diagrammeGezeichnet;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender && statsSubTab == 1)
+        if (!isLoading && statsSubTab == 1 && !diagrammeGezeichnet)
         {
+            diagrammeGezeichnet = true;
             await UpdateChart();
         }
     }
@@ -999,7 +1007,7 @@
         var groupedData = recentEntries
             .GroupBy(e => e.Date.Date)
             .Select(g => new {
-                Date = g.Key.ToShortDateString(),
+                Date = g.Key.ToString("ddd dd.MM.", Deutsch),
                 Food = g.Sum(e => e.FutterKg),
                 Water = g.Sum(e => e.WasserLiter)
             })
@@ -1010,6 +1018,16 @@
         var waterValues = groupedData.Select(d => d.Water).ToArray();
 
         await JS.InvokeVoidAsync("renderConsumptionChart", "consumptionChart", labels, foodValues, waterValues);
+
+        // Futterbestand: pro Kalendertag der letzte Stand
+        var bestand = inventoryHistory
+            .GroupBy(x => x.Date.Date)
+            .Select(g => (Date: g.Key, BalanceKg: g.Last().BalanceKg))
+            .OrderBy(x => x.Date)
+            .ToList();
+        await JS.InvokeVoidAsync("renderInventoryChart", "inventoryChart",
+            bestand.Select(b => b.Date.ToString("ddd dd.MM.", Deutsch)).ToArray(),
+            bestand.Select(b => b.BalanceKg).ToArray());
     }
 
     private async Task ApproveEntry(DailyEntry entry)
@@ -1159,95 +1177,7 @@
         return bal < 1000 ? "#ef4444" : (bal < 3000 ? "#f59e0b" : "#10b981");
     }
 
-    private string BuildInventoryChartSvg()
-    {
-        var ic = System.Globalization.CultureInfo.InvariantCulture;
-        const int svgW = 800, svgH = 200, padL = 60, padR = 20, padT = 15, padB = 30;
-        int chartW = svgW - padL - padR;
-        int chartH = svgH - padT - padB;
-
-        // Daten zwingend nach Kalendertag gruppieren, letzten Bestand nehmen, chronologisch sortieren
-        var sortedHistory = inventoryHistory
-            .GroupBy(x => x.Date.Date)
-            .Select(g => (Date: g.Key, BalanceKg: g.Last().BalanceKg))
-            .OrderBy(x => x.Date)
-            .ToList();
-
-        if (!sortedHistory.Any()) return "";
-
-        double maxBal = Math.Max((double)sortedHistory.Max(h => h.BalanceKg), 1);
-        double minBal = Math.Min((double)sortedHistory.Min(h => h.BalanceKg), 0);
-        double range = maxBal - minBal;
-        if (range == 0) range = 1;
-
-        var n = sortedHistory.Count;
-        string color = sortedHistory.Last().BalanceKg < 1000 ? "#ef4444"
-                     : sortedHistory.Last().BalanceKg < 3000 ? "#f59e0b" : "#10b981";
-
-        double minDateTicks = sortedHistory.First().Date.Ticks;
-        double maxDateTicks = sortedHistory.Last().Date.Ticks;
-        double dateRange = maxDateTicks - minDateTicks;
-        if (dateRange == 0) dateRange = 1;
-
-        var sb = new System.Text.StringBuilder();
-        sb.Append($"<svg viewBox=\"0 0 {svgW} {svgH}\" style=\"width:100%;min-width:320px;height:200px;\">");
-
-        // Gitter + Y-Labels (Integer-Koordinaten, kein Dezimalproblem)
-        for (int gi = 0; gi <= 4; gi++)
-        {
-            int gy = (int)Math.Round(padT + gi * (double)chartH / 4);
-            double gVal = maxBal - gi * range / 4;
-            sb.Append($"<line x1=\"{padL}\" y1=\"{gy}\" x2=\"{svgW - padR}\" y2=\"{gy}\" style=\"stroke:var(--color-slate-100)\" stroke-width=\"1\"/>");
-            sb.Append($"<text x=\"{padL - 6}\" y=\"{gy + 4}\" text-anchor=\"end\" font-size=\"9\" style=\"fill:var(--color-slate-400)\">{gVal.ToString("N0", ic)} kg</text>");
-        }
-
-        // X-Labels (Integer-Koordinaten)
-        int labelStep = Math.Max(1, n / 6);
-        for (int li = 0; li < n; li += labelStep)
-        {
-            int lx = (int)Math.Round(padL + (n > 1 ? (sortedHistory[li].Date.Ticks - minDateTicks) / dateRange * chartW : chartW / 2.0));
-            sb.Append($"<text x=\"{lx}\" y=\"{svgH}\" text-anchor=\"middle\" font-size=\"8\" style=\"fill:var(--color-slate-400)\">{sortedHistory[li].Date.ToString("dd.MM.", ic)}</text>");
-        }
-
-        // Punkte berechnen – Koordinaten als InvariantCulture-Strings speichern
-        var pts = sortedHistory.Select(h => {
-            double xd = padL + (n > 1 ? (h.Date.Ticks - minDateTicks) / dateRange * chartW : chartW / 2.0);
-            double yd = padT + chartH - ((double)h.BalanceKg - minBal) / range * chartH;
-            return (xs: xd.ToString("F1", ic), ys: yd.ToString("F1", ic));
-        }).ToList();
-
-        // Baseline-Y (InvariantCulture)
-        double baseYd = padT + chartH - (Math.Max(0, -minBal) / range * chartH);
-        string baseYs = baseYd.ToString("F0", ic);
-
-        if (pts.Any())
-        {
-            string firstXs = pts.First().xs;
-            string lastXs = pts.Last().xs;
-
-            // Pfad 1: NUR Füllung (geschlossener Bereich, kein Stroke)
-            var fillPts = string.Join(" ", pts.Skip(1).Select(p => $"L {p.xs},{p.ys}"));
-            sb.Append($"<path d=\"M {pts[0].xs},{pts[0].ys} {fillPts} L {lastXs},{baseYs} L {firstXs},{baseYs} Z\" fill=\"{color}\" stroke=\"none\" opacity=\"0.1\"/>");
-
-            // Pfad 2: NUR Linie (offener Pfad, kein Fill)
-            var linePts = string.Join(" ", pts.Skip(1).Select(p => $"L {p.xs},{p.ys}"));
-            sb.Append($"<path d=\"M {pts[0].xs},{pts[0].ys} {linePts}\" fill=\"none\" stroke=\"{color}\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>");
-
-            // Endpunkt-Kreis
-            sb.Append($"<circle cx=\"{pts.Last().xs}\" cy=\"{pts.Last().ys}\" r=\"4\" fill=\"{color}\"/>");
-        }
-
-        // Nulllinie (falls Bestand negativ werden kann)
-        if (minBal < 0)
-        {
-            double zeroYd = padT + chartH - (0 - minBal) / range * chartH;
-            string zeroYs = zeroYd.ToString("F0", ic);
-            sb.Append($"<line x1=\"{padL}\" y1=\"{zeroYs}\" x2=\"{svgW - padR}\" y2=\"{zeroYs}\" stroke=\"#ef4444\" stroke-width=\"1\" stroke-dasharray=\"4,3\"/>");
-        }
-
-        sb.Append("</svg>");
-        return sb.ToString();
-    }
+    private static readonly System.Globalization.CultureInfo Deutsch = new("de-DE");
 
 
     private class StallStatistic

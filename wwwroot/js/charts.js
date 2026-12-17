@@ -1,249 +1,312 @@
-window.renderConsumptionChart = (canvasId, labels, foodData, waterData) => {
-    const ctx = document.getElementById(canvasId);
-    if (!ctx) return;
+// Diagramme (Chart.js). Farben für hell/dunkel setzt js/theme.js (legelisteDiagrammeAnpassen).
 
-    const existingChart = Chart.getChart(ctx);
-    if (existingChart) {
-        existingChart.destroy();
+(function () {
+    const schrift = "'Inter', sans-serif";
+    const zahl = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+    const ganzzahl = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
+
+    // Auf dem Handy: kleinere Punkte, dünnere Linien, kompakte Legende.
+    function istHandy() {
+        return window.matchMedia('(max-width: 639px)').matches;
     }
 
-    const dpr = window.devicePixelRatio || 1;
+    function vorhandenesEntfernen(ctx) {
+        const alt = Chart.getChart(ctx);
+        if (alt) alt.destroy();
+    }
 
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: labels,
-            datasets: [
-                {
-                    label: 'Futter (kg)',
-                    data: foodData,
-                    borderColor: '#f43f5e',
-                    backgroundColor: 'rgba(244, 63, 94, 0.1)',
-                    borderWidth: 2,
-                    pointRadius: 4,
-                    pointBackgroundColor: '#f43f5e',
-                    tension: 0.4,
-                    fill: true
-                },
-                {
-                    label: 'Wasser (Liter)',
-                    data: waterData,
-                    borderColor: '#0ea5e9',
-                    backgroundColor: 'rgba(14, 165, 233, 0.1)',
-                    borderWidth: 2,
-                    pointRadius: 4,
-                    pointBackgroundColor: '#0ea5e9',
-                    tension: 0.4,
-                    fill: true
-                }
-            ]
-        },
-        options: {
-            devicePixelRatio: dpr,
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { intersect: false, mode: 'index' },
-            plugins: {
-                legend: {
-                    position: 'top',
-                    labels: { usePointStyle: true, font: { family: "'Inter', sans-serif", size: 12, weight: '500' }, padding: 20 }
-                },
-                tooltip: {
-                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                    titleColor: '#1e293b',
-                    bodyColor: '#1e293b',
-                    borderColor: '#e2e8f0',
-                    borderWidth: 1,
-                    padding: 12,
-                    boxPadding: 6,
-                    usePointStyle: true,
-                    titleFont: { weight: 'bold' }
-                }
-            },
-            scales: {
-                y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { family: "'Inter', sans-serif" }, color: '#64748b' } },
-                x: { grid: { display: false }, ticks: { font: { family: "'Inter', sans-serif" }, color: '#64748b' } }
+    function legende(handy) {
+        return {
+            position: handy ? 'bottom' : 'top',
+            labels: {
+                usePointStyle: true,
+                boxWidth: 8,
+                boxHeight: 8,
+                padding: handy ? 12 : 20,
+                font: { family: schrift, size: handy ? 12 : 13, weight: '500' }
             }
-        }
-    });
-    if (window.legelisteDiagrammeAnpassen) window.legelisteDiagrammeAnpassen();
-};
-
-window.renderPerformanceCurve = (canvasId, labels, datasets) => {
-    const ctx = document.getElementById(canvasId);
-    if (!ctx) return;
-
-    const existingChart = Chart.getChart(ctx);
-    if (existingChart) {
-        existingChart.destroy();
+        };
     }
 
-    const dpr = window.devicePixelRatio || 1;
-    const canvasContext = ctx.getContext('2d');
+    function tooltip(titel, wert) {
+        return {
+            padding: 10,
+            boxPadding: 4,
+            usePointStyle: true,
+            borderWidth: 1,
+            titleFont: { family: schrift, size: 13, weight: 'bold' },
+            bodyFont: { family: schrift, size: 13 },
+            callbacks: { title: titel, label: wert }
+        };
+    }
 
-    // Gradienten für die Flächen unter den Kurven
-    let layGradient = canvasContext.createLinearGradient(0, 0, 0, 300);
-    layGradient.addColorStop(0, 'rgba(79, 70, 229, 0.4)'); // Deep Indigo
-    layGradient.addColorStop(1, 'rgba(79, 70, 229, 0.0)');
+    function achse(handy, extra) {
+        return Object.assign({
+            border: { display: false },
+            grid: { color: '#f1f5f9' },
+            ticks: { font: { family: schrift, size: handy ? 11 : 12 }, padding: 6 },
+        }, extra);
+    }
 
-    let lossGradient = canvasContext.createLinearGradient(0, 0, 0, 300);
-    lossGradient.addColorStop(0, 'rgba(20, 184, 166, 0.4)'); // Teal
-    lossGradient.addColorStop(1, 'rgba(20, 184, 166, 0.0)');
+    function achsenTitel(text, handy) {
+        return { display: true, text: text, font: { family: schrift, size: handy ? 11 : 12, weight: '600' } };
+    }
 
-    let weightGradient = canvasContext.createLinearGradient(0, 0, 0, 300);
-    weightGradient.addColorStop(0, 'rgba(139, 92, 246, 0.4)'); // Violet
-    weightGradient.addColorStop(1, 'rgba(139, 92, 246, 0.0)');
+    // Kurzform für große Mengen: 12.500 -> "12,5 t"
+    function kgKurz(v) {
+        return Math.abs(v) >= 1000 ? zahl.format(v / 1000) + ' t' : ganzzahl.format(v) + ' kg';
+    }
 
-    // Moderne, eigenständige Farben
-    const colors = {
-        layActual: '#677239', // Markenfarbe Oliv
-        lossActual: '#14b8a6', // Teal
-        weightActual: '#b45309', // Braun (Ei)
-        norm: '#cbd5e1' // Zurückhaltendes Grau
+    function fertig() {
+        if (window.legelisteDiagrammeAnpassen) window.legelisteDiagrammeAnpassen();
+    }
+
+    // ---- Futter- und Wasserverbrauch (Dashboard) ----------------------------------------
+    window.renderConsumptionChart = (canvasId, labels, foodData, waterData) => {
+        const ctx = document.getElementById(canvasId);
+        if (!ctx) return;
+        vorhandenesEntfernen(ctx);
+        const handy = istHandy();
+
+        const linie = (label, daten, farbe, flaeche) => ({
+            label: label,
+            data: daten,
+            borderColor: farbe,
+            backgroundColor: flaeche,
+            borderWidth: handy ? 2 : 2.5,
+            pointRadius: handy ? 3 : 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: farbe,
+            tension: 0.3,
+            fill: true
+        });
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    Object.assign(linie('Futter (kg)', foodData, '#e11d48', 'rgba(225, 29, 72, 0.08)'), { einheit: 'kg' }),
+                    Object.assign(linie('Wasser (Liter)', waterData, '#0284c7', 'rgba(2, 132, 199, 0.08)'), { einheit: 'Liter' })
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { intersect: false, mode: 'index' },
+                plugins: {
+                    legend: legende(handy),
+                    tooltip: tooltip(
+                        c => c[0].label,
+                        c => ' ' + c.dataset.label.split(' (')[0] + ': ' + zahl.format(c.parsed.y) + ' ' + c.dataset.einheit)
+                },
+                scales: {
+                    y: achse(handy, {
+                        beginAtZero: true,
+                        ticks: { font: { family: schrift, size: handy ? 11 : 12 }, padding: 6, maxTicksLimit: 6, callback: v => ganzzahl.format(v) }
+                    }),
+                    x: achse(handy, {
+                        grid: { display: false },
+                        ticks: { font: { family: schrift, size: handy ? 11 : 12 }, padding: 6, maxRotation: 0, autoSkip: true, maxTicksLimit: handy ? 4 : 7 }
+                    })
+                }
+            }
+        });
+        fertig();
     };
 
-    // Fokus-Modus: Finde den höchsten Index mit echten Daten
-    let maxActualIndex = 0;
-    datasets.forEach(ds => {
-        if (!ds.type.includes('Norm')) {
-            for (let i = ds.data.length - 1; i >= 0; i--) {
-                if (ds.data[i] !== null && ds.data[i] !== undefined) {
-                    maxActualIndex = Math.max(maxActualIndex, i);
-                    break;
+    // ---- Futterbestand-Verlauf (Dashboard) ----------------------------------------------
+    window.renderInventoryChart = (canvasId, labels, values) => {
+        const ctx = document.getElementById(canvasId);
+        if (!ctx) return;
+        vorhandenesEntfernen(ctx);
+        const handy = istHandy();
+
+        const letzter = values.length ? values[values.length - 1] : 0;
+        const farbe = letzter < 1000 ? '#dc2626' : letzter < 3000 ? '#d97706' : '#059669';
+        const flaeche = letzter < 1000 ? 'rgba(220, 38, 38, 0.10)' : letzter < 3000 ? 'rgba(217, 119, 6, 0.10)' : 'rgba(5, 150, 105, 0.10)';
+        const negativ = values.some(v => v < 0);
+
+        const datasets = [{
+            label: 'Futterbestand',
+            data: values,
+            borderColor: farbe,
+            backgroundColor: flaeche,
+            borderWidth: handy ? 2 : 2.5,
+            // Nur der letzte Punkt wird betont, die übrigen erscheinen beim Antippen.
+            pointRadius: values.map((_, i) => i === values.length - 1 ? 4 : 0),
+            pointHoverRadius: 6,
+            pointBackgroundColor: farbe,
+            tension: 0.2,
+            fill: 'origin'
+        }];
+        if (negativ) {
+            datasets.push({
+                label: 'Null',
+                data: values.map(() => 0),
+                borderColor: '#dc2626',
+                borderWidth: 1,
+                borderDash: [4, 3],
+                pointRadius: 0,
+                pointHoverRadius: 0,
+                fill: false
+            });
+        }
+
+        new Chart(ctx, {
+            type: 'line',
+            data: { labels: labels, datasets: datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { intersect: false, mode: 'index' },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: Object.assign(tooltip(
+                        c => c[0].label,
+                        c => ' Bestand: ' + ganzzahl.format(c.parsed.y) + ' kg'), {
+                        filter: item => item.dataset.label !== 'Null'
+                    })
+                },
+                scales: {
+                    y: achse(handy, {
+                        beginAtZero: true,
+                        ticks: { font: { family: schrift, size: handy ? 11 : 12 }, padding: 6, maxTicksLimit: 5, callback: v => kgKurz(v) }
+                    }),
+                    x: achse(handy, {
+                        grid: { display: false },
+                        ticks: { font: { family: schrift, size: handy ? 11 : 12 }, padding: 6, maxRotation: 0, autoSkip: true, maxTicksLimit: handy ? 4 : 8 }
+                    })
                 }
             }
+        });
+        fertig();
+    };
+
+    // ---- Leistungskurve -----------------------------------------------------------------
+    window.renderPerformanceCurve = (canvasId, labels, datasets) => {
+        const ctx = document.getElementById(canvasId);
+        if (!ctx) return;
+        vorhandenesEntfernen(ctx);
+        const handy = istHandy();
+        const zeichen = ctx.getContext('2d');
+
+        function verlauf(rgb) {
+            const g = zeichen.createLinearGradient(0, 0, 0, 400);
+            g.addColorStop(0, 'rgba(' + rgb + ', 0.22)');
+            g.addColorStop(1, 'rgba(' + rgb + ', 0)');
+            return g;
         }
-    });
-    // +4 Wochen Puffer in die Zukunft, aber maximal bis zum Ende der Labels
-    let maxXLimitIndex = Math.min(labels.length - 1, maxActualIndex + 4);
 
-    // Grows beyond 100 so that unusually high values (e.g. egg weight) are not clipped.
-    const leftAxisValues = datasets
-        .filter(ds => !ds.type.startsWith('loss'))
-        .flatMap(ds => ds.data)
-        .filter(v => v !== null && v !== undefined);
-    const leftAxisMax = Math.max(100, Math.ceil(Math.max(...leftAxisValues) / 10) * 10);
-
-    const formattedDatasets = datasets.map(ds => {
-        let borderColor = '#94a3b8';
-        let backgroundColor = 'transparent';
-        let yAxisID = 'y';
-        let borderDash = [];
-        let isNorm = ds.type.includes('Norm');
-        let fill = false;
-
-        // "unter der Haupt-Leistungskurve einen leichten, halbtransparenten Farbverlauf"
-        // Wir können es auf alle anwenden oder primär auf die Hauptkurven.
-        if (ds.type === 'layActual') { borderColor = colors.layActual; backgroundColor = layGradient; fill = true; }
-        else if (ds.type === 'layNorm') { borderColor = colors.norm; borderDash = [5, 5]; }
-        else if (ds.type === 'lossActual') { borderColor = colors.lossActual; yAxisID = 'yLoss'; backgroundColor = lossGradient; fill = true; }
-        else if (ds.type === 'lossNorm') { borderColor = colors.norm; yAxisID = 'yLoss'; borderDash = [5, 5]; }
-        else if (ds.type === 'weightActual') { borderColor = colors.weightActual; backgroundColor = weightGradient; fill = true; }
-        else if (ds.type === 'weightNorm') { borderColor = colors.norm; borderDash = [5, 5]; }
-
-        return {
-            label: ds.label,
-            data: ds.data,
-            borderColor: borderColor,
-            backgroundColor: backgroundColor,
-            borderWidth: isNorm ? 2 : 4,
-            borderDash: borderDash,
-            pointRadius: isNorm ? 0 : 6,
-            pointBackgroundColor: borderColor,
-            pointBorderColor: '#ffffff',
-            pointBorderWidth: 2,
-            pointHoverRadius: 8,
-            yAxisID: yAxisID,
-            tension: 0.4, // Weiche, abgerundete Kurven (Bezier)
-            fill: fill
+        // IST kräftig, NORM in derselben Farbe gestrichelt, damit die Paare erkennbar sind.
+        const art = {
+            layActual:    { farbe: '#677239', rgb: '103, 114, 57',  achse: 'y',     einheit: '%' },
+            layNorm:      { farbe: '#a7b16d',                       achse: 'y',     einheit: '%', norm: true },
+            weightActual: { farbe: '#b45309', rgb: '180, 83, 9',    achse: 'y',     einheit: 'g' },
+            weightNorm:   { farbe: '#e0a96d',                       achse: 'y',     einheit: 'g', norm: true },
+            lossActual:   { farbe: '#0f766e', rgb: '15, 118, 110',  achse: 'yLoss', einheit: '%' },
+            lossNorm:     { farbe: '#5eead4',                       achse: 'yLoss', einheit: '%', norm: true }
         };
-    });
 
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: labels,
-            datasets: formattedDatasets
-        },
-        options: {
-            devicePixelRatio: dpr,
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { intersect: false, mode: 'index' },
-            plugins: {
-                legend: {
-                    position: 'top',
-                    labels: { 
-                        usePointStyle: true, 
-                        boxWidth: 8,
-                        boxHeight: 8,
-                        font: { family: "'Inter', sans-serif", size: 12, weight: '500' }, 
-                        padding: 24,
-                        color: '#64748b'
-                    }
+        // Bis zur letzten Woche mit echten Daten plus 4 Wochen Ausblick anzeigen.
+        let letzterIndex = 0;
+        datasets.forEach(ds => {
+            if (ds.type.includes('Norm')) return;
+            for (let i = ds.data.length - 1; i >= 0; i--) {
+                if (ds.data[i] !== null && ds.data[i] !== undefined) { letzterIndex = Math.max(letzterIndex, i); break; }
+            }
+        });
+        const bisIndex = Math.min(labels.length - 1, letzterIndex + 4);
+
+        // Achsen wachsen mit, falls Werte über dem üblichen Bereich liegen (z. B. Eigewicht > 100 g).
+        const werte = filter => datasets.filter(filter).flatMap(ds => ds.data.slice(0, bisIndex + 1)).filter(v => v !== null && v !== undefined);
+        const linksMax = Math.max(100, Math.ceil(Math.max(0, ...werte(ds => !ds.type.startsWith('loss'))) / 10) * 10);
+        const rechtsMax = Math.max(10, Math.ceil(Math.max(0, ...werte(ds => ds.type.startsWith('loss'))) + 1));
+
+        // Eine einzelne Woche als Punkt zeigen, damit schon nach der ersten Woche etwas zu sehen ist.
+        const punkte = handy ? 2.5 : 3.5;
+
+        const formatted = datasets.map(ds => {
+            const a = art[ds.type] || { farbe: '#94a3b8', achse: 'y', einheit: '' };
+            return {
+                label: ds.label,
+                data: ds.data,
+                einheit: a.einheit,
+                borderColor: a.farbe,
+                backgroundColor: a.rgb ? verlauf(a.rgb) : 'transparent',
+                fill: !a.norm && ds.type === 'layActual',
+                borderWidth: a.norm ? (handy ? 1.5 : 2) : (handy ? 2.5 : 3),
+                borderDash: a.norm ? [6, 4] : [],
+                pointRadius: a.norm ? 0 : punkte,
+                pointHoverRadius: a.norm ? 3 : 6,
+                pointBackgroundColor: a.farbe,
+                pointBorderWidth: 0,
+                pointStyle: a.norm ? 'line' : 'circle',
+                spanGaps: true,
+                yAxisID: a.achse,
+                tension: 0.3,
+                order: a.norm ? 2 : 1
+            };
+        });
+
+        new Chart(ctx, {
+            type: 'line',
+            data: { labels: labels, datasets: formatted },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { intersect: false, mode: 'index' },
+                plugins: {
+                    legend: Object.assign(legende(handy), {
+                        labels: Object.assign(legende(handy).labels, {
+                            boxWidth: 18,
+                            generateLabels: chart => chart.data.datasets.map((ds, i) => {
+                                const norm = ds.borderDash && ds.borderDash.length > 0;
+                                return {
+                                    text: ds.label,
+                                    datasetIndex: i,
+                                    hidden: !chart.isDatasetVisible(i),
+                                    fillStyle: ds.borderColor,
+                                    strokeStyle: ds.borderColor,
+                                    fontColor: chart.options.plugins.legend.labels.color,
+                                    lineWidth: norm ? 2.5 : 0,
+                                    lineDash: norm ? [4, 3] : [],
+                                    pointStyle: norm ? 'line' : 'circle'
+                                };
+                            })
+                        })
+                    }),
+                    tooltip: Object.assign(tooltip(
+                        c => 'Lebenswoche ' + c[0].label,
+                        c => c.parsed.y === null ? null : ' ' + c.dataset.label + ': ' + zahl.format(c.parsed.y) + ' ' + c.dataset.einheit), {
+                        filter: item => item.parsed.y !== null && item.parsed.y !== undefined
+                    })
                 },
-                tooltip: {
-                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                    titleColor: '#0f172a',
-                    bodyColor: '#334155',
-                    borderColor: '#e2e8f0',
-                    borderWidth: 1,
-                    padding: 12,
-                    boxPadding: 6,
-                    usePointStyle: true,
-                    titleFont: { family: "'Inter', sans-serif", size: 13, weight: 'bold' },
-                    bodyFont: { family: "'Inter', sans-serif", size: 12, weight: '500' },
-                    callbacks: {
-                        title: function(context) {
-                            return 'Woche ' + context[0].label;
-                        },
-                        label: function(context) {
-                            let label = context.dataset.label || '';
-                            if (label) {
-                                label += ': ';
-                            }
-                            if (context.parsed.y !== null) {
-                                label += context.parsed.y;
-                                if (label.includes('Leistung') || label.includes('Verlust')) label += ' %';
-                                if (label.includes('gewicht')) label += ' g';
-                            }
-                            return label;
-                        }
-                    }
-                }
-            },
-            scales: {
-                y: {
-                    type: 'linear',
-                    display: true,
-                    position: 'left',
-                    min: 0,
-                    max: leftAxisMax,
-                    title: { display: false }, // Minimalistisch
-                    grid: { color: '#f8fafc' }, // Nur helle horizontale Hilfslinien
-                    border: { display: false },
-                    ticks: { font: { family: "'Inter', sans-serif", size: 11 }, color: '#94a3b8', padding: 8 }
-                },
-                yLoss: {
-                    type: 'linear',
-                    display: true,
-                    position: 'right',
-                    min: 0,
-                    max: 10,
-                    title: { display: false },
-                    grid: { display: false },
-                    border: { display: false },
-                    ticks: { font: { family: "'Inter', sans-serif", size: 11 }, color: '#94a3b8', padding: 8 }
-                },
-                x: {
-                    max: labels[maxXLimitIndex],
-                    title: { display: false },
-                    grid: { display: false }, // Kein vertikales Raster
-                    border: { display: false },
-                    ticks: { font: { family: "'Inter', sans-serif", size: 11 }, color: '#94a3b8', padding: 8, maxTicksLimit: 12 }
+                scales: {
+                    y: achse(handy, {
+                        position: 'left',
+                        min: 0,
+                        max: linksMax,
+                        title: achsenTitel(handy ? '% / g' : 'Legeleistung % · Eigewicht g', handy),
+                        ticks: { font: { family: schrift, size: handy ? 11 : 12 }, padding: 4, stepSize: 20 }
+                    }),
+                    yLoss: achse(handy, {
+                        position: 'right',
+                        min: 0,
+                        max: rechtsMax,
+                        title: achsenTitel(handy ? 'Verl. %' : 'Verluste %', handy),
+                        grid: { display: false },
+                        ticks: { font: { family: schrift, size: handy ? 11 : 12 }, padding: 4, maxTicksLimit: 6, callback: v => zahl.format(v) }
+                    }),
+                    x: achse(handy, {
+                        max: labels[bisIndex],
+                        title: achsenTitel('Lebenswoche', handy),
+                        grid: { display: false },
+                        ticks: { font: { family: schrift, size: handy ? 11 : 12 }, padding: 4, maxRotation: 0, autoSkip: true, maxTicksLimit: handy ? 7 : 14 }
+                    })
                 }
             }
-        }
-    });
-    if (window.legelisteDiagrammeAnpassen) window.legelisteDiagrammeAnpassen();
-};
+        });
+        fertig();
+    };
+})();
