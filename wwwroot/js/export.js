@@ -37,6 +37,3 @@ document.addEventListener('click', (e) => {
     if (ziel.getAttribute('aria-label') === 'Menü schließen') return;
     if (window.innerWidth < 1024) window.toggleMobileMenu(false);
 });
-document.addEventListener('DOMContentLoaded', () => {
-    if (window.Blazor?.addEventListener) window.Blazor.addEventListener('enhancedload', () => window.toggleMobileMenu(false));
-});

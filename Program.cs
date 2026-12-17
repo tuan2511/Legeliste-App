@@ -144,6 +144,7 @@ app.Use(async (ctx, next) =>
     if (ctx.User.HasClaim(c => c.Type == AuthService.PasswortWechselClaim)
         && !Path.HasExtension(pfad.Value)
         && !pfad.StartsWithSegments("/passwort-aendern") && !pfad.StartsWithSegments("/logout")
+        && !pfad.StartsWithSegments("/impressum") && !pfad.StartsWithSegments("/datenschutz")
         && !pfad.StartsWithSegments("/_blazor") && !pfad.StartsWithSegments("/_framework"))
     {
         if (pfad.StartsWithSegments("/api")) { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; return; }
