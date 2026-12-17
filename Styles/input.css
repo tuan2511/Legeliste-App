@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./dark.css";
 
 @source "../Components/**/*.razor";
 @source "../wwwroot/**/*.js";
@@ -66,12 +67,12 @@
 
 /* Active NavLink Styles */
 .active {
-    background-color: rgb(241 245 249) !important;
-    color: rgb(15 23 42) !important;
+    background-color: var(--color-slate-100) !important;
+    color: var(--color-slate-900) !important;
 }
 
 .active svg {
-    color: rgb(71 85 105) !important;
+    color: var(--color-slate-600) !important;
 }
 
 /* Responsive table scrolling */

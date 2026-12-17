@@ -1,12 +1,13 @@
 // Service Worker für das Offline-Formular (Notion: "Offline-Formular").
 // Hält Seite, Skript und Styles im Gerät, damit das Formular ohne Netz startet.
 // Bei Änderungen an index.html/offline.js die Nummer erhöhen, damit alte Caches verschwinden
-const CACHE = 'legeliste-offline-v1';
+const CACHE = 'legeliste-offline-v2';
 const DATEIEN = [
     '/offline/index.html',
     '/offline/offline.js',
     '/offline/manifest.webmanifest',
     '/css/tailwind.css',
+    '/js/theme.js',
     '/favicon.png'
 ];
 

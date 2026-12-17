@@ -66,6 +66,7 @@ window.renderConsumptionChart = (canvasId, labels, foodData, waterData) => {
             }
         }
     });
+    if (window.legelisteDiagrammeAnpassen) window.legelisteDiagrammeAnpassen();
 };
 
 window.renderPerformanceCurve = (canvasId, labels, datasets) => {
@@ -244,4 +245,5 @@ window.renderPerformanceCurve = (canvasId, labels, datasets) => {
             }
         }
     });
+    if (window.legelisteDiagrammeAnpassen) window.legelisteDiagrammeAnpassen();
 };
