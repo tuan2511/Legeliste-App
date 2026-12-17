@@ -132,6 +132,22 @@ app.Use(async (ctx, next) =>
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Wer sein Start-Passwort noch ändern muss, kommt nur auf die Seite "Passwort ändern" (und kann sich abmelden)
+app.Use(async (ctx, next) =>
+{
+    var pfad = ctx.Request.Path;
+    if (ctx.User.HasClaim(c => c.Type == AuthService.PasswortWechselClaim)
+        && !Path.HasExtension(pfad.Value)
+        && !pfad.StartsWithSegments("/passwort-aendern") && !pfad.StartsWithSegments("/logout")
+        && !pfad.StartsWithSegments("/_blazor") && !pfad.StartsWithSegments("/_framework"))
+    {
+        if (pfad.StartsWithSegments("/api")) { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; return; }
+        ctx.Response.Redirect("/passwort-aendern");
+        return;
+    }
+    await next();
+});
 app.UseRateLimiter();
 
 app.UseAntiforgery();
@@ -144,11 +160,14 @@ app.MapRazorComponents<App>()
 app.MapOfflineFormularApi();
 app.MapBackupApi();
 
-app.MapGet("/logout", async (HttpContext httpContext) =>
+// Abmelden nur per POST mit Antiforgery-Token: ein einfacher Link auf einer fremden Seite
+// (z. B. ein Bild mit src="/logout") kann so niemanden mehr unbemerkt abmelden
+app.MapPost("/logout", async (HttpContext httpContext, Microsoft.AspNetCore.Antiforgery.IAntiforgery antiforgery) =>
 {
+    if (!await antiforgery.IsRequestValidAsync(httpContext)) return Results.BadRequest();
     await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
     return Results.Redirect("/login");
-});
+}).DisableAntiforgery();
 
 using (var scope = app.Services.CreateScope())
 {

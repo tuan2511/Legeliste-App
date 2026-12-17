@@ -104,7 +104,8 @@
                 if (user != null)
                 {
                     string target = "/";
-                    if (user.Role == LegelisteApp.Data.Models.UserRole.Admin) target = "/admin";
+                    if (user.MustChangePassword) target = "/passwort-aendern";
+                    else if (user.Role == LegelisteApp.Data.Models.UserRole.Admin) target = "/admin";
                     else target = "/datenerfassung";
 
                     NavigationManager.NavigateTo(target);

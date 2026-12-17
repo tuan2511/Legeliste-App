@@ -82,6 +82,17 @@ public class AuthService
             await context.SaveChangesAsync();
         }
 
+        return await AnmeldenAsync(user) ? LoginErgebnis.Erfolgreich : LoginErgebnis.Fehlgeschlagen;
+    }
+
+    /// <summary>Claim, solange der Benutzer sein vom Admin vergebenes Passwort noch ändern muss.</summary>
+    public const string PasswortWechselClaim = "legeliste:pwwechsel";
+    public const int MinPasswortLaenge = 8;
+
+    // Setzt das Anmelde-Cookie (neu). Nötig nach Login und nach eigener Passwortänderung,
+    // weil sich dabei der Sitzungsstempel ändert.
+    private async Task<bool> AnmeldenAsync(User user)
+    {
         var claims = new List<Claim>
         {
             new Claim(ClaimTypes.Name, user.Username),
@@ -89,19 +100,44 @@ public class AuthService
             new Claim(ClaimTypes.Role, user.Role.ToString()),
             new Claim(SitzungsStempel.ClaimTyp, SitzungsStempel.Berechnen(user))
         };
+        if (user.MustChangePassword) claims.Add(new Claim(PasswortWechselClaim, "1"));
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         var principal = new ClaimsPrincipal(identity);
 
-        if (_httpContextAccessor.HttpContext != null)
+        if (_httpContextAccessor.HttpContext == null) return false;
+        // Dauerhaftes Cookie: Anmeldung hält 14 Tage (siehe Program.cs), auch wenn der Browser geschlossen wird
+        await _httpContextAccessor.HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal,
+            new AuthenticationProperties { IsPersistent = true });
+        return true;
+    }
+
+    /// <summary>
+    /// Eigenes Passwort ändern. Gibt eine Fehlermeldung zurück oder null bei Erfolg.
+    /// Andere Geräte des Benutzers werden dabei abgemeldet (Sitzungsstempel), dieses bleibt angemeldet.
+    /// </summary>
+    public async Task<string?> PasswortAendernAsync(int userId, string aktuell, string neu, string wiederholung)
+    {
+        if (string.IsNullOrEmpty(neu) || neu.Length < MinPasswortLaenge)
+            return $"Das neue Passwort muss mindestens {MinPasswortLaenge} Zeichen lang sein.";
+        if (neu != wiederholung) return "Die beiden neuen Passwörter stimmen nicht überein.";
+        if (neu == aktuell) return "Das neue Passwort muss sich vom bisherigen unterscheiden.";
+
+        await using var context = await _dbContextFactory.CreateDbContextAsync();
+        var user = await context.Users.FirstOrDefaultAsync(u => u.Id == userId && u.IsActive);
+        if (user == null) return "Benutzer nicht gefunden.";
+        if (_passwordHasher.VerifyHashedPassword(user, user.PasswordHash, aktuell) == PasswordVerificationResult.Failed)
         {
-            // Dauerhaftes Cookie: Anmeldung hält 14 Tage (siehe Program.cs), auch wenn der Browser geschlossen wird
-            await _httpContextAccessor.HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal,
-                new AuthenticationProperties { IsPersistent = true });
-            return LoginErgebnis.Erfolgreich;
+            _logger.LogWarning("Passwortänderung abgelehnt: falsches aktuelles Passwort für Konto {UserId}", user.Id);
+            return "Das aktuelle Passwort ist falsch.";
         }
 
-        return LoginErgebnis.Fehlgeschlagen;
+        user.PasswordHash = _passwordHasher.HashPassword(user, neu);
+        user.MustChangePassword = false;
+        await context.SaveChangesAsync();
+        _logger.LogInformation("Konto {UserId} hat sein Passwort geändert", user.Id);
+        await AnmeldenAsync(user);
+        return null;
     }
 
     public async Task LogoutAsync()

@@ -168,7 +168,7 @@
 <!-- Gewichte-Nachtragen Modal -->
 @if (editingEntry != null)
 {
-    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="modal-overlay fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
         <div class="w-full max-w-sm rounded-xl bg-white shadow-2xl overflow-hidden border border-slate-200">
             <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
                 <div>
@@ -181,7 +181,7 @@
                     </svg>
                 </button>
             </div>
-            <div class="p-6 overflow-y-auto max-h-[70vh] space-y-4">
+            <div class="p-6 overflow-y-auto max-h-[60dvh] space-y-4">
                 <div class="grid grid-cols-2 gap-4">
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Eier 1. Wahl <span class="text-red-500">*</span></label>

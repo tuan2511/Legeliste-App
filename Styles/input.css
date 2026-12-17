@@ -104,3 +104,13 @@
 #sidebar {
     will-change: transform;
 }
+/* Dialoge auf dem Handy: ist der Inhalt höher als der sichtbare Bereich, wird er
+   bei "items-center" oben abgeschnitten und ist nicht erreichbar. Stattdessen
+   scrollt der Hintergrund, und der Dialog wird per margin:auto nur dann mittig
+   gesetzt, wenn genug Platz ist. */
+.modal-overlay {
+    overflow-y: auto;
+}
+.modal-overlay > * {
+    margin-block: auto;
+}
