@@ -48,6 +48,12 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             else ctx.Response.Redirect(ctx.RedirectUri);
             return Task.CompletedTask;
         };
+        options.Events.OnRedirectToAccessDenied = ctx =>
+        {
+            if (ctx.Request.Path.StartsWithSegments("/api")) ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+            else ctx.Response.Redirect(ctx.RedirectUri);
+            return Task.CompletedTask;
+        };
     });
     
 builder.Services.AddCascadingAuthenticationState();
@@ -91,6 +97,7 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.MapOfflineFormularApi();
+app.MapBackupApi();
 
 app.MapGet("/logout", async (HttpContext httpContext) =>
 {

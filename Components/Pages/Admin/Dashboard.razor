@@ -316,6 +316,7 @@
             @if (isAdmin)
             {
                 <button class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700" @onclick="ExportLast7Days">Export (Excel)</button>
+                <a href="api/backup" download data-enhance-nav="false" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50" title="Alle Daten als ZIP-Datei herunterladen und sicher ablegen (ohne Passwörter)">💾 Komplett-Backup</a>
             }
         </div>
         
