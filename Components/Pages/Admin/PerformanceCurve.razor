@@ -118,6 +118,7 @@
 
         // IST-Daten aggregieren
         int netLosses = 0;
+        int realLosses = 0; // ohne alte Massen-Ausstallungs-Einträge, die keine echten Verluste sind
         var weeklyStats = entries
             .Select(e => {
                 var ageWeeks = (int)(e.Date.Date - dsStall.Einstallungsdatum.Date).TotalDays / 7;
@@ -127,7 +128,8 @@
                 var layRate = (double)CalcService.CalculateLayingPerformance((e.Eier1Wahl ?? 0) + (e.Eier2Wahl ?? 0), flockSize);
                 
                 netLosses += ((e.Verluste ?? 0) - (e.ZugaengeTiere ?? 0));
-                var lossPct = (double)netLosses / dsStall.AnfangsbestandTiere * 100;
+                if (!e.IstAusgestallt) realLosses += (e.Verluste ?? 0) - (e.ZugaengeTiere ?? 0);
+                var lossPct = (double)realLosses / dsStall.AnfangsbestandTiere * 100;
 
                 return new { Week = week, LayRate = layRate, Weight = (double?)(e.Eigewicht > 0 ? (double)e.Eigewicht : null), LossPct = lossPct };
             })

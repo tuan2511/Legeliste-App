@@ -755,8 +755,9 @@
             {
                 StallName = stall.Name,
                 Anfangsbestand = stall.AnfangsbestandTiere,
-                AktuellLebend = stall.AnfangsbestandTiere - netChanges,
-                Verluste = allHistoryEntries.Where(e => e.StallId == stall.Id).Sum(e => e.Verluste ?? 0),
+                // Ausgestallte Ställe haben keinen Bestand mehr; alte Massen-Ausstallungs-Einträge (IstAusgestallt) sind keine Verluste
+                AktuellLebend = stall.AusstallungsDatum != null ? 0 : stall.AnfangsbestandTiere - netChanges,
+                Verluste = allHistoryEntries.Where(e => e.StallId == stall.Id && !e.IstAusgestallt).Sum(e => e.Verluste ?? 0),
                 FeedBalanceKg = feedDelivered - feedConsumed
             });
         }

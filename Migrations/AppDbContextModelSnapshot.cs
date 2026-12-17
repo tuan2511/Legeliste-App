@@ -190,6 +190,9 @@ namespace LegelisteApp.Migrations
                     b.Property<int>("AnfangsbestandTiere")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("AusstallungsDatum")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("Einstallungsdatum")
                         .HasColumnType("datetime2");
 

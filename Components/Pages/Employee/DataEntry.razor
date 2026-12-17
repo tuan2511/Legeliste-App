@@ -119,7 +119,7 @@
                                 <label class="block text-sm font-medium text-slate-700">Stall</label>
                                 <InputSelect @bind-Value="model.StallId" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
                                     <option value="0">Stall auswählen...</option>
-                                    @foreach (var stall in stalls)
+                                    @foreach (var stall in stalls.Where(st => !st.IstAusgestalltAm(model.Date) || st.Id == model.StallId))
                                     {
                                         <option value="@stall.Id">@stall.Name</option>
                                     }
@@ -144,10 +144,6 @@
                                     <label class="block text-sm font-medium text-slate-700">Verluste <span class="text-red-500">*</span></label>
                                     <InputNumber min="0" @bind-Value="model.Verluste" placeholder="0" class="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
                                     <ValidationMessage For="@(() => model.Verluste)" class="text-xs text-red-500 mt-1" />
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <InputCheckbox @bind-Value="model.IstAusgestallt" id="istAusgestallt" class="h-5 w-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
-                                    <label for="istAusgestallt" class="text-sm font-medium text-slate-700">Massen-Ausstallung (Gesamtbestand ausstallen)</label>
                                 </div>
                             </div>
                             </div>
@@ -531,17 +527,11 @@
 
             var stall = await context.Stalls.FindAsync(model.StallId);
             
-            if (model.IstAusgestallt && stall != null)
+            // Ausstallungen setzt nur noch der Admin auf der Stallseite (Notion: "Massenausstallung auf der Stallseite").
+            if (stall != null && stall.IstAusgestalltAm(model.Date))
             {
-                var pastChanges = await context.DailyEntries
-                    .Where(e => e.StallId == model.StallId && e.Date < model.Date.Date)
-                    .SumAsync(e => e.Verluste - (e.ZugaengeTiere ?? 0));
-                    
-                var currentFlockSize = stall.AnfangsbestandTiere - pastChanges;
-                if (currentFlockSize > 0)
-                {
-                    model.Verluste = currentFlockSize;
-                }
+                errorMessage = $"Stall {stall.Name} wurde am {stall.AusstallungsDatum:dd.MM.yyyy} ausgestallt. Für diesen Tag können keine Daten mehr erfasst werden.";
+                return;
             }
 
             var newEntry = new DailyEntry
@@ -559,7 +549,6 @@
             FutterlieferungKg = model.FutterlieferungKg,
             FutterWasserZyklusBis = GetZyklusTage() is int zt ? model.Date.AddDays(zt - 1) : null,
             Bemerkungen = model.Bemerkungen,
-            IstAusgestallt = model.IstAusgestallt,
             Auslaufzeit1Von = model.AuslaufzeitVon[0],
             Auslaufzeit1Bis = model.AuslaufzeitBis[0],
             Auslaufzeit2Von = model.AuslaufzeitVon[1],
@@ -664,7 +653,6 @@
         
         public decimal? FutterlieferungKg { get; set; }
         public string? Bemerkungen { get; set; }
-        public bool IstAusgestallt { get; set; }
         public string?[] AuslaufzeitVon { get; set; } = new string?[4];
         public string?[] AuslaufzeitBis { get; set; } = new string?[4];
         public string? LichtVon { get; set; }

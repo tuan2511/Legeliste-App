@@ -22,6 +22,12 @@ public class Stall
     /// <summary>Anzahl Tage, für die eine Futter-/Wasser-Ablesung in diesem Stall gilt (null/1 = täglich).</summary>
     public int? FutterWasserZyklusTage { get; set; }
 
+    /// <summary>Tag, an dem der gesamte Bestand ausgestallt wurde (null = Stall ist belegt). Wird nur vom Admin auf der Stallseite gesetzt.</summary>
+    [DataType(DataType.Date)]
+    public DateTime? AusstallungsDatum { get; set; }
+
+    public bool IstAusgestalltAm(DateTime date) => AusstallungsDatum is DateTime d && d.Date <= date.Date;
+
     // Navigation property
     public ICollection<DailyEntry> DailyEntries { get; set; } = new List<DailyEntry>();
 }

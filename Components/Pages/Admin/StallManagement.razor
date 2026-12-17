@@ -91,7 +91,8 @@
                         <tr class="bg-slate-50/80 text-slate-500 border-b border-slate-200 uppercase text-[10px] font-bold tracking-wider">
                             <th class="px-6 py-3">ID</th>
                             <th class="px-6 py-3">Name</th>
-                            <th class="px-6 py-3 text-right">Bestand</th>
+                            <th class="px-6 py-3 text-right">Anfangsbestand</th>
+                            <th class="px-6 py-3 text-right">Aktueller Bestand</th>
                             <th class="px-6 py-3">Einstallung</th>
                             <th class="px-6 py-3">Zyklus</th>
                             <th class="px-6 py-3 text-center">Aktionen</th>
@@ -104,6 +105,16 @@
                                 <td class="px-6 py-4 font-mono text-slate-400">@stall.Id</td>
                                 <td class="px-6 py-4 font-medium text-slate-900">@stall.Name</td>
                                 <td class="px-6 py-4 text-right text-slate-600">@stall.AnfangsbestandTiere.ToString("N0")</td>
+                                <td class="px-6 py-4 text-right">
+                                    @if (stall.AusstallungsDatum is DateTime ausDatum)
+                                    {
+                                        <span class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700 border border-amber-200">Ausgestallt am @ausDatum.ToString("dd.MM.yyyy")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="font-medium text-slate-900">@(aktuellerBestand.GetValueOrDefault(stall.Id, stall.AnfangsbestandTiere).ToString("N0"))</span>
+                                    }
+                                </td>
                                 <td class="px-6 py-4 text-slate-600">@stall.Einstallungsdatum.ToShortDateString()</td>
                                 <td class="px-6 py-4 text-slate-600">@(stall.FutterWasserZyklusTage is int t && t > 1 ? $"alle {t} Tage" : "täglich")</td>
                                 <td class="px-6 py-4">
@@ -121,7 +132,7 @@
                         @if (stalls.Count == 0)
                         {
                             <tr>
-                                <td colspan="6" class="px-6 py-10 text-center text-slate-400 italic">Keine Ställe vorhanden.</td>
+                                <td colspan="7" class="px-6 py-10 text-center text-slate-400 italic">Keine Ställe vorhanden.</td>
                             </tr>
                         }
                     </tbody>
@@ -161,6 +172,20 @@
                         <option value="7">Alle 7 Tage</option>
                     </select>
                 </div>
+                <div class="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
+                    <label class="flex items-center gap-2 text-sm font-medium text-slate-800">
+                        <input type="checkbox" class="h-4 w-4 rounded border-slate-300" checked="@editIstAusgestallt" @onchange="OnAusgestalltChanged" />
+                        Gesamtbestand ausgestallt
+                    </label>
+                    @if (editIstAusgestallt)
+                    {
+                        <div class="space-y-1">
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Ausstallungsdatum</label>
+                            <input type="date" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingStall.AusstallungsDatum" />
+                        </div>
+                        <p class="text-xs text-slate-600">Ab diesem Tag zählt der Stall mit 0 Tieren und kann im Formular nicht mehr gewählt werden. Ausgestallte Tiere zählen nicht als Verluste.</p>
+                    }
+                </div>
                 @if (!string.IsNullOrEmpty(editStallMessage))
                 {
                     <div class="rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-700">@editStallMessage</div>
@@ -196,6 +221,8 @@
     private Stall? editingStall = null;
     private int editingStallZyklusTage = 1;
     private string editStallMessage = "";
+    private bool editIstAusgestallt = false;
+    private Dictionary<int, int> aktuellerBestand = new();
     private bool showDeleteConfirm = false;
     private int deleteStallId = 0;
     private bool isLoading = true;
@@ -211,6 +238,23 @@
     {
         using var context = await DbFactory.CreateDbContextAsync();
         stalls = await context.Stalls.OrderBy(s => s.Name).ToListAsync();
+
+        // Aktueller Bestand = Anfangsbestand - (Verluste - Zugänge) aus freigegebenen Einträgen, wie im Dashboard
+        var changes = await context.DailyEntries
+            .Where(e => e.Status == EntryStatus.Freigegeben)
+            .GroupBy(e => e.StallId)
+            .Select(g => new { StallId = g.Key, Net = g.Sum(e => (e.Verluste ?? 0) - (e.ZugaengeTiere ?? 0)) })
+            .ToListAsync();
+        aktuellerBestand = stalls.ToDictionary(
+            s => s.Id,
+            s => s.AnfangsbestandTiere - (changes.FirstOrDefault(c => c.StallId == s.Id)?.Net ?? 0));
+    }
+
+    private void OnAusgestalltChanged(ChangeEventArgs e)
+    {
+        editIstAusgestallt = e.Value is bool b && b;
+        if (editingStall == null) return;
+        editingStall.AusstallungsDatum = editIstAusgestallt ? (editingStall.AusstallungsDatum ?? DateTime.Today) : null;
     }
 
     private async Task SaveStall()
@@ -236,8 +280,10 @@
             Name = stall.Name,
             AnfangsbestandTiere = stall.AnfangsbestandTiere,
             Einstallungsdatum = stall.Einstallungsdatum,
-            FutterWasserZyklusTage = stall.FutterWasserZyklusTage
+            FutterWasserZyklusTage = stall.FutterWasserZyklusTage,
+            AusstallungsDatum = stall.AusstallungsDatum
         };
+        editIstAusgestallt = stall.AusstallungsDatum != null;
         editingStallZyklusTage = stall.FutterWasserZyklusTage ?? 1;
         editStallMessage = "";
     }
@@ -252,6 +298,12 @@
             return;
         }
 
+        if (editingStall.AusstallungsDatum is DateTime aus && aus.Date < editingStall.Einstallungsdatum.Date)
+        {
+            editStallMessage = "Das Ausstallungsdatum darf nicht vor dem Einstallungsdatum liegen.";
+            return;
+        }
+
         using var context = await DbFactory.CreateDbContextAsync();
         var dbStall = await context.Stalls.FindAsync(editingStall.Id);
         if (dbStall != null)
@@ -260,6 +312,7 @@
             dbStall.AnfangsbestandTiere = editingStall.AnfangsbestandTiere;
             dbStall.Einstallungsdatum = editingStall.Einstallungsdatum;
             dbStall.FutterWasserZyklusTage = editingStallZyklusTage > 1 ? editingStallZyklusTage : null;
+            dbStall.AusstallungsDatum = editIstAusgestallt ? editingStall.AusstallungsDatum?.Date : null;
             await context.SaveChangesAsync();
         }
         editingStall = null;
