@@ -96,9 +96,9 @@ window.renderPerformanceCurve = (canvasId, labels, datasets) => {
 
     // Moderne, eigenständige Farben
     const colors = {
-        layActual: '#4f46e5', // Deep Indigo
+        layActual: '#677239', // Markenfarbe Oliv
         lossActual: '#14b8a6', // Teal
-        weightActual: '#8b5cf6', // Violet
+        weightActual: '#b45309', // Braun (Ei)
         norm: '#cbd5e1' // Zurückhaltendes Grau
     };
 

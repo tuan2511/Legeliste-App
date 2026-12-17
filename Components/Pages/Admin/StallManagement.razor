@@ -25,7 +25,7 @@
     {
         <div class="lg:col-span-12 flex h-[50vh] items-center justify-center">
             <div class="flex flex-col items-center gap-3">
-                <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600"></div>
+                <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-marke-600"></div>
                 <p class="text-sm font-medium text-slate-500">Daten werden geladen...</p>
             </div>
         </div>
@@ -45,25 +45,25 @@
                     <div class="space-y-4">
                         <div class="space-y-1">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Stall Name</label>
-                            <InputText @bind-Value="newStall.Name" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" placeholder="z.B. Stall A" />
+                            <InputText @bind-Value="newStall.Name" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" placeholder="z.B. Stall A" />
                             <ValidationMessage For="@(() => newStall.Name)" class="text-xs text-red-500 mt-1" />
                         </div>
                         
                         <div class="space-y-1">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Anfangsbestand Tiere</label>
-                            <InputNumber min="0" @bind-Value="newStall.AnfangsbestandTiere" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" />
+                            <InputNumber min="0" @bind-Value="newStall.AnfangsbestandTiere" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" />
                             <ValidationMessage For="@(() => newStall.AnfangsbestandTiere)" class="text-xs text-red-500 mt-1" />
                         </div>
                         
                         <div class="space-y-1">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Einstallungsdatum</label>
-                            <InputDate @bind-Value="newStall.Einstallungsdatum" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" />
+                            <InputDate @bind-Value="newStall.Einstallungsdatum" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" />
                             <ValidationMessage For="@(() => newStall.Einstallungsdatum)" class="text-xs text-red-500 mt-1" />
                         </div>
 
                         <div class="space-y-1">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futter-/Wasser-Zyklus</label>
-                            <select @bind="newStallZyklusTage" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20">
+                            <select @bind="newStallZyklusTage" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20">
                                 <option value="1">Täglich</option>
                                 <option value="3">Alle 3 Tage</option>
                                 <option value="7">Alle 7 Tage</option>
@@ -73,14 +73,14 @@
 
                         <div class="space-y-1">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futter kommt aus</label>
-                            <select @bind="newStall.SiloId" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20">
+                            <select @bind="newStall.SiloId" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20">
                                 @foreach (var silo in silos) { <option value="@silo.Id">@silo.Name</option> }
                                 <option value="">Kein Silo (Lieferung direkt an den Stall)</option>
                             </select>
                             <p class="text-[10px] text-slate-400">Eine Futterlieferung im Formular wird aus diesem Silo umgebucht.</p>
                         </div>
 
-                        <button type="submit" class="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition-colors">
+                        <button type="submit" class="w-full rounded-lg bg-marke-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-marke-700 transition-colors">
                             Stall speichern
                         </button>
                     </div>
@@ -135,9 +135,9 @@
                                     <div class="flex justify-center gap-2">
                                         @if (stall.AusstallungsDatum != null)
                                         {
-                                            <button class="rounded-lg bg-blue-600 px-3 py-2 sm:py-1 text-xs font-medium text-white hover:bg-blue-700 whitespace-nowrap" @onclick="() => StartNeuerDurchgang(stall)">Neuer Durchgang</button>
+                                            <button class="rounded-lg bg-marke-600 px-3 py-2 sm:py-1 text-xs font-medium text-white hover:bg-marke-700 whitespace-nowrap" @onclick="() => StartNeuerDurchgang(stall)">Neuer Durchgang</button>
                                         }
-                                        <button class="p-1.5 text-slate-400 hover:text-blue-600 transition-colors" title="Bearbeiten" @onclick="() => StartEdit(stall)">
+                                        <button class="p-1.5 text-slate-400 hover:text-marke-600 transition-colors" title="Bearbeiten" @onclick="() => StartEdit(stall)">
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                         </button>
                                         <button class="p-1.5 text-slate-400 hover:text-red-600 transition-colors" title="Löschen" @onclick="() => AskDelete(stall.Id)">
@@ -222,21 +222,21 @@
                 <button @onclick="() => neuerDurchgangStall = null" aria-label="Schließen" class="text-slate-400 hover:text-slate-600">✕</button>
             </div>
             <div class="p-6 space-y-4">
-                <p class="rounded-lg border border-blue-100 bg-blue-50/50 p-3 text-xs text-blue-700">
+                <p class="rounded-lg border border-marke-100 bg-marke-50/50 p-3 text-xs text-marke-700">
                     Der bisherige Durchgang „@AktuellerDurchgangName(neuerDurchgangStall)“ (ausgestallt am @neuerDurchgangStall.AusstallungsDatum?.ToString("dd.MM.yyyy")) kommt mit allen Einträgen ins Archiv.
                     Einstallungsdatum und Anfangsbestand können danach nicht mehr geändert werden.
                 </p>
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Name des Durchgangs</label>
-                    <input class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="ndName" />
+                    <input class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="ndName" />
                 </div>
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Einstallungsdatum</label>
-                    <input type="date" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="ndEinstallungsdatum" @bind:after="AktualisiereNdName" />
+                    <input type="date" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="ndEinstallungsdatum" @bind:after="AktualisiereNdName" />
                 </div>
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Anfangsbestand Tiere</label>
-                    <input type="number" min="1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="ndAnfangsbestand" />
+                    <input type="number" min="1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="ndAnfangsbestand" />
                 </div>
                 @if (!string.IsNullOrEmpty(ndMessage))
                 {
@@ -245,7 +245,7 @@
             </div>
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
                 <button class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-900" @onclick="() => neuerDurchgangStall = null">Abbrechen</button>
-                <button class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-sm transition-colors" @onclick="SaveNeuerDurchgang">Durchgang starten</button>
+                <button class="px-4 py-2 text-sm font-medium text-white bg-marke-600 rounded-lg hover:bg-marke-700 shadow-sm transition-colors" @onclick="SaveNeuerDurchgang">Durchgang starten</button>
             </div>
         </div>
     </div>
@@ -262,11 +262,11 @@
             <div class="p-6 space-y-4">
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Name</label>
-                    <input class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingStall.Name" />
+                    <input class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingStall.Name" />
                 </div>
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Name des Durchgangs</label>
-                    <input class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingStall.DurchgangName" />
+                    <input class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingStall.DurchgangName" />
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div class="space-y-1">
@@ -281,7 +281,7 @@
                 <p class="text-[11px] text-slate-500">Anfangsbestand und Einstallungsdatum sind fest. Für neue Tiere: ausstallen und „Neuer Durchgang“ starten.</p>
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futter-/Wasser-Zyklus</label>
-                    <select @bind="editingStallZyklusTage" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20">
+                    <select @bind="editingStallZyklusTage" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20">
                         <option value="1">Täglich</option>
                         <option value="3">Alle 3 Tage</option>
                         <option value="7">Alle 7 Tage</option>
@@ -289,7 +289,7 @@
                 </div>
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futter kommt aus</label>
-                    <select @bind="editingStall.SiloId" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20">
+                    <select @bind="editingStall.SiloId" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20">
                         @foreach (var silo in silos) { <option value="@silo.Id">@silo.Name</option> }
                         <option value="">Kein Silo (Lieferung direkt an den Stall)</option>
                     </select>
@@ -304,7 +304,7 @@
                     {
                         <div class="space-y-1">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Ausstallungsdatum</label>
-                            <input type="date" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingStall.AusstallungsDatum" />
+                            <input type="date" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingStall.AusstallungsDatum" />
                         </div>
                         <p class="text-xs text-slate-600">Ab diesem Tag zählt der Stall mit 0 Tieren und kann im Formular nicht mehr gewählt werden. Ausgestallte Tiere zählen nicht als Verluste.</p>
                     }
@@ -316,7 +316,7 @@
             </div>
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
                 <button class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-900" @onclick="() => editingStall = null">Abbrechen</button>
-                <button class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-sm transition-colors" @onclick="SaveEdit">Speichern</button>
+                <button class="px-4 py-2 text-sm font-medium text-white bg-marke-600 rounded-lg hover:bg-marke-700 shadow-sm transition-colors" @onclick="SaveEdit">Speichern</button>
             </div>
         </div>
     </div>

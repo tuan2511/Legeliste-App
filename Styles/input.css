@@ -10,13 +10,27 @@
 @theme {
     --font-sans: 'Inter', system-ui, sans-serif;
 
+    /* Markenfarbe: Olivgrün aus dem Logo (#97A268). 600 = Knöpfe (weiße Schrift 5,2:1),
+       700 = Hover, 50/100 = zarte Flächen. */
+    --color-marke-50: #f6f7ee;
+    --color-marke-100: #eceedb;
+    --color-marke-200: #d9ddb9;
+    --color-marke-300: #bfc68f;
+    --color-marke-400: #a7b16d;
+    --color-marke-500: #8a9550;
+    --color-marke-600: #677239;
+    --color-marke-700: #525b2d;
+    --color-marke-800: #434a27;
+    --color-marke-900: #393f23;
+    --color-marke-950: #1d2010;
+
     --color-border: hsl(220 13% 91%);
     --color-input: hsl(220 13% 91%);
-    --color-ring: hsl(222 47% 51%);
+    --color-ring: #8a9550;
     --color-background: hsl(210 20% 98%);
     --color-foreground: hsl(224 71% 4%);
 
-    --color-primary: hsl(222 47% 51%);
+    --color-primary: #677239;
     --color-primary-foreground: hsl(210 20% 98%);
 
     --color-secondary: hsl(220 14% 96%);

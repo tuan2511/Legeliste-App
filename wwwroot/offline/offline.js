@@ -38,7 +38,7 @@
     function meldung(text, art) {
         const farben = {
             ok: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-            info: 'border-blue-200 bg-blue-50 text-blue-800',
+            info: 'border-marke-200 bg-marke-50 text-marke-800',
             warnung: 'border-amber-200 bg-amber-50 text-amber-900',
             fehler: 'border-red-200 bg-red-50 text-red-800'
         };

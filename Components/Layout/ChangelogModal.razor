@@ -7,7 +7,7 @@
 {
     <div class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4 transition-opacity duration-300">
         <div class="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white shadow-2xl border border-slate-200 transition-all duration-300 transform scale-100 flex flex-col max-h-[92dvh]">
-            <div class="bg-blue-600 px-6 py-6 sm:py-8 text-center text-white relative shrink-0">
+            <div class="bg-marke-600 px-6 py-6 sm:py-8 text-center text-white relative shrink-0">
                 <div class="absolute top-4 right-4">
                      <button @onclick="Close" aria-label="Schließen" class="text-white/80 hover:text-white transition-colors">
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -21,15 +21,15 @@
                     </svg>
                 </div>
                 <h2 class="text-2xl font-bold">Was ist neu?</h2>
-                <p class="text-blue-100">Version @CurrentAppVersion</p>
+                <p class="text-marke-100">Version @CurrentAppVersion</p>
             </div>
             
             <div class="flex items-center justify-between px-6 pt-6 pb-2 border-b border-slate-100">
-                <button @onclick="ShowOlder" disabled="@(currentVersionIndex == versionNumbers.Length - 1)" class="p-2 text-slate-400 hover:text-blue-600 disabled:opacity-30 disabled:hover:text-slate-400 transition-colors rounded-full hover:bg-slate-50" title="Ältere Version">
+                <button @onclick="ShowOlder" disabled="@(currentVersionIndex == versionNumbers.Length - 1)" class="p-2 text-slate-400 hover:text-marke-600 disabled:opacity-30 disabled:hover:text-slate-400 transition-colors rounded-full hover:bg-slate-50" title="Ältere Version">
                     <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 </button>
                 <h3 class="text-lg font-bold text-slate-800">Version @versionNumbers[currentVersionIndex]</h3>
-                <button @onclick="ShowNewer" disabled="@(currentVersionIndex == 0)" class="p-2 text-slate-400 hover:text-blue-600 disabled:opacity-30 disabled:hover:text-slate-400 transition-colors rounded-full hover:bg-slate-50" title="Neuere Version">
+                <button @onclick="ShowNewer" disabled="@(currentVersionIndex == 0)" class="p-2 text-slate-400 hover:text-marke-600 disabled:opacity-30 disabled:hover:text-slate-400 transition-colors rounded-full hover:bg-slate-50" title="Neuere Version">
                     <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </button>
             </div>
@@ -40,7 +40,7 @@
                     <!-- Version 1.6 -->
                     <div class="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                                 </svg>
@@ -76,7 +76,7 @@
                         </div>
 
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                                 </svg>
@@ -100,7 +100,7 @@
                         </div>
 
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                                 </svg>
@@ -112,7 +112,7 @@
                         </div>
 
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
                                 </svg>
@@ -124,7 +124,7 @@
                         </div>
 
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
                                 </svg>
@@ -136,7 +136,7 @@
                         </div>
 
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 text-base">🏭</div>
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600 text-base">🏭</div>
                             <div>
                                 <h4 class="font-semibold text-slate-900">Silos</h4>
                                 <p class="text-sm text-slate-500">Lieferungen kommen jetzt ins Silo (Seite Futterlieferungen). Eine Futterlieferung im Formular bucht aus dem Silo in den Stall um. Welcher Stall aus welchem Silo beliefert wird, steht in der Stallverwaltung. Zu Beginn gibt es ein Zentralsilo für alle Ställe.</p>
@@ -144,7 +144,7 @@
                         </div>
 
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 text-base">🌙</div>
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600 text-base">🌙</div>
                             <div>
                                 <h4 class="font-semibold text-slate-900">Dunkelmodus</h4>
                                 <p class="text-sm text-slate-500">Im Menü unter „Design“: automatisch (wie das Gerät eingestellt ist), hell oder dunkel. Die Wahl gilt für dieses Gerät.</p>
@@ -152,7 +152,7 @@
                         </div>
 
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 text-base">📱</div>
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600 text-base">📱</div>
                             <div>
                                 <h4 class="font-semibold text-slate-900">Besser auf dem Handy</h4>
                                 <p class="text-sm text-slate-500">Nichts ragt mehr über den Bildschirmrand. In Tabellen bleiben die Knöpfe (Bearbeiten, Freigeben, Löschen) rechts stehen, auch wenn man zur Seite wischt. Knöpfe sind leichter zu treffen, der Kalender passt ganz auf den Bildschirm und iPhones zoomen beim Tippen in ein Feld nicht mehr hinein.</p>
@@ -160,7 +160,7 @@
                         </div>
 
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 text-base">🔒</div>
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600 text-base">🔒</div>
                             <div>
                                 <h4 class="font-semibold text-slate-900">Sicherere Anmeldung</h4>
                                 <p class="text-sm text-slate-500">Nach 5 falschen Passwörtern ist ein Konto 15 Minuten gesperrt (der Admin kann die Sperre aufheben). Ein neues Passwort, eine geänderte Rolle oder Deaktivieren meldet den Benutzer auf allen Geräten ab. Passwörter brauchen mindestens 8 Zeichen. Neue Benutzer legen bei der ersten Anmeldung ein eigenes Passwort fest; jeder kann sein Passwort über das Schlüssel-Symbol unten links ändern. Impressum und Datenschutz-Information sind unten im Menü und auf der Login-Seite verlinkt.</p>
@@ -168,7 +168,7 @@
                         </div>
 
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                                 </svg>
@@ -209,7 +209,7 @@
                         </div>
 
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h10a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.828a2 2 0 010 2.83l-8.486 8.485"/>
                                 </svg>
@@ -226,7 +226,7 @@
                     <!-- Version 1.4 -->
                     <div class="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
                                 </svg>
@@ -262,7 +262,7 @@
                         </div>
 
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
                                 </svg>
@@ -279,7 +279,7 @@
                     <!-- Version 1.3 -->
                     <div class="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                 </svg>
@@ -315,7 +315,7 @@
                         </div>
 
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                                 </svg>
@@ -327,7 +327,7 @@
                         </div>
 
                         <div class="flex gap-4">
-                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-marke-50 text-marke-600">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
                                 </svg>

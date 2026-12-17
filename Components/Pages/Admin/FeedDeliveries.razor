@@ -23,7 +23,7 @@
     {
         <div class="lg:col-span-12 flex h-[50vh] items-center justify-center">
             <div class="flex flex-col items-center gap-3">
-                <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600"></div>
+                <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-marke-600"></div>
                 <p class="text-sm font-medium text-slate-500">Daten werden geladen...</p>
             </div>
         </div>
@@ -48,20 +48,20 @@
 
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Datum</label>
-                    <input type="date" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20"
+                    <input type="date" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20"
                            @bind="newDelivery.Date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
                 </div>
 
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Menge (kg) <span class="text-red-500">*</span></label>
                     <input type="number" step="1" min="1" placeholder="z.B. 2000"
-                           class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20"
+                           class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20"
                            @bind="newDelivery.AmountKg" />
                 </div>
 
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Silo <span class="text-red-500">*</span></label>
-                    <select class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20"
+                    <select class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20"
                             @bind="newDelivery.SiloId">
                         @foreach (var s in siloBestaende)
                         {
@@ -77,11 +77,11 @@
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Notiz (optional)</label>
                     <input type="text" placeholder="z.B. Lieferant, Fahrzeug..." maxlength="500"
-                           class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20"
+                           class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20"
                            @bind="newDelivery.Notes" />
                 </div>
 
-                <button class="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition-colors min-h-[44px]"
+                <button class="w-full rounded-lg bg-marke-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-marke-700 transition-colors min-h-[44px]"
                         @onclick="SaveDelivery">
                     Lieferung speichern
                 </button>
@@ -113,7 +113,7 @@
                 }
             </div>
             <div class="border-t border-slate-100 px-6 py-4 flex gap-2">
-                <input type="text" maxlength="100" placeholder="Neues Silo, z. B. Silo Stall A" class="flex-1 min-w-0 rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="neuesSiloName" />
+                <input type="text" maxlength="100" placeholder="Neues Silo, z. B. Silo Stall A" class="flex-1 min-w-0 rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="neuesSiloName" />
                 <button class="rounded-lg bg-slate-800 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-900 min-h-[40px]" @onclick="AddSilo">Anlegen</button>
             </div>
             @if (!string.IsNullOrEmpty(siloMessage))

@@ -33,7 +33,7 @@
     {
         <div class="flex h-[50vh] items-center justify-center">
             <div class="flex flex-col items-center gap-3">
-                <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600"></div>
+                <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-marke-600"></div>
                 <p class="text-sm font-medium text-slate-500">Daten werden geladen...</p>
             </div>
         </div>
@@ -116,7 +116,7 @@
                         <p class="text-xs text-slate-500 mt-0.5">@foreach (var s in siloBestaende) { <span class="mr-3">🏭 @s.Name: <strong class="@(s.BestandKg < 0 ? "text-red-600" : "text-slate-700")">@s.BestandKg.ToString("N0") kg</strong></span> }</p>
                     }
                 </div>
-                <button class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-sm min-h-[36px]"
+                <button class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-marke-600 rounded-lg hover:bg-marke-700 transition-colors shadow-sm min-h-[36px]"
                         @onclick="() => OpenFeedDeliveryModal(0)">
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                     Lieferung erfassen
@@ -138,7 +138,7 @@
     {
         <div class="mb-6 flex items-center gap-4">
             <label class="text-sm font-medium text-slate-700">Stall wählen:</label>
-            <select class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm focus:ring-2 focus:ring-blue-500/20 outline-none" @bind="detailStallId">
+            <select class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm focus:ring-2 focus:ring-marke-500/20 outline-none" @bind="detailStallId">
                 <option value="0">Bitte wählen...</option>
                 @foreach (var s in allStalls) { <option value="@s.Id">@s.Name</option> }
             </select>
@@ -275,7 +275,7 @@
                                         else { <span>@((entry.FutterKg ?? 0).ToString("N1"))</span> }
                                         @if (entry.FutterlieferungKg.HasValue)
                                         {
-                                            <span class="text-[10px] text-blue-600 font-bold flex items-center gap-0.5 mt-0.5" title="Futterlieferung">
+                                            <span class="text-[10px] text-marke-600 font-bold flex items-center gap-0.5 mt-0.5" title="Futterlieferung">
                                                 🚚 @entry.FutterlieferungKg.Value.ToString("N0")
                                             </span>
                                         }
@@ -299,7 +299,7 @@
                                                     @onclick="() => RejectEntryAsync(entry)" title="Ablehnen">
                                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                             </button>
-                                            <button class="p-1.5 rounded-md bg-blue-600 text-white shadow-sm transition-all hover:bg-blue-700" 
+                                            <button class="p-1.5 rounded-md bg-marke-600 text-white shadow-sm transition-all hover:bg-marke-700" 
                                                     @onclick="() => StartEdit(entry)" title="Bearbeiten">
                                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                             </button>
@@ -319,7 +319,7 @@
             <h3 class="text-base font-semibold text-slate-900">Historie (Freigegebene Einträge)</h3>
             @if (isAdmin)
             {
-                <button class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700" @onclick="ExportLast7Days">Export (Excel)</button>
+                <button class="inline-flex items-center gap-2 rounded-lg bg-marke-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-marke-700" @onclick="ExportLast7Days">Export (Excel)</button>
                 <a href="api/backup" download data-enhance-nav="false" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50" title="Alle Daten als ZIP-Datei herunterladen und sicher ablegen (ohne Passwörter)">💾 Komplett-Backup</a>
             }
         </div>
@@ -388,7 +388,7 @@
                                     <span>@((entry.FutterKg ?? 0).ToString("N1"))kg</span>
                                     @if (entry.FutterlieferungKg.HasValue)
                                     {
-                                        <span class="text-[9px] text-blue-600 font-bold bg-blue-50 px-1 rounded flex items-center gap-0.5 mt-0.5" title="Futterlieferung">
+                                        <span class="text-[9px] text-marke-600 font-bold bg-marke-50 px-1 rounded flex items-center gap-0.5 mt-0.5" title="Futterlieferung">
                                             🚚 @entry.FutterlieferungKg.Value.ToString("N0")
                                         </span>
                                     }
@@ -400,7 +400,7 @@
                                 @if (isAdmin)
                                 {
                                     <div class="flex justify-center gap-1">
-                                        <button class="p-1 text-slate-400 hover:text-blue-600 transition-colors" @onclick="() => StartEdit(entry)">
+                                        <button class="p-1 text-slate-400 hover:text-marke-600 transition-colors" @onclick="() => StartEdit(entry)">
                                             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                         </button>
                                         <button class="p-1 text-slate-400 hover:text-red-600 transition-colors" @onclick="() => AskDelete(entry.Id)">
@@ -437,28 +437,28 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Eier 1. Wahl</label>
-                        <input type="number" min="0" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.Eier1Wahl" />
+                        <input type="number" min="0" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingEntry.Eier1Wahl" />
                     </div>
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Eier 2. Wahl</label>
-                        <input type="number" min="0" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.Eier2Wahl" />
+                        <input type="number" min="0" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingEntry.Eier2Wahl" />
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futter (kg)</label>
-                        <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.FutterKg" />
+                        <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingEntry.FutterKg" />
                     </div>
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Wasser (l)</label>
-                        <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.WasserLiter" />
+                        <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingEntry.WasserLiter" />
                     </div>
                 </div>
 
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider" title="Futter, das aus dem Silo in den Futterbehälter dieses Stalls gefüllt wurde. Lieferungen ins Silo stehen auf der Seite Futterlieferungen.">Futterlieferung an den Stall (optional, in kg) ⓘ</label>
-                    <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20 border-blue-200 bg-blue-50/30" @bind="editingEntry.FutterlieferungKg" />
+                    <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20 border-marke-200 bg-marke-50/30" @bind="editingEntry.FutterlieferungKg" />
                 </div>
 
                 <div class="space-y-1">
@@ -469,11 +469,11 @@
                 <div class="border-t border-slate-100 pt-4 grid grid-cols-2 gap-4">
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Licht Von</label>
-                        <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" value="@editingEntry.LichtVon" @onchange="@(e => editingEntry.LichtVon = e.Value?.ToString())" />
+                        <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" value="@editingEntry.LichtVon" @onchange="@(e => editingEntry.LichtVon = e.Value?.ToString())" />
                     </div>
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Licht Bis</label>
-                        <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" value="@editingEntry.LichtBis" @onchange="@(e => editingEntry.LichtBis = e.Value?.ToString())" />
+                        <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" value="@editingEntry.LichtBis" @onchange="@(e => editingEntry.LichtBis = e.Value?.ToString())" />
                     </div>
                 </div>
 
@@ -491,15 +491,15 @@
                                 }
                             </div>
                             <div class="flex items-center gap-2">
-                                <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" value="@GetAuslaufVon(idx)" @onchange="@(e => SetAuslaufVon(idx, e.Value?.ToString()))" />
+                                <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" value="@GetAuslaufVon(idx)" @onchange="@(e => SetAuslaufVon(idx, e.Value?.ToString()))" />
                                 <span class="shrink-0 text-sm text-slate-400">bis</span>
-                                <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" value="@GetAuslaufBis(idx)" @onchange="@(e => SetAuslaufBis(idx, e.Value?.ToString()))" />
+                                <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" value="@GetAuslaufBis(idx)" @onchange="@(e => SetAuslaufBis(idx, e.Value?.ToString()))" />
                             </div>
                         </div>
                     }
                     @if (editAuslaufzeitAnzahl < 4)
                     {
-                        <button type="button" @onclick="() => editAuslaufzeitAnzahl++" class="text-xs font-medium text-blue-600 hover:text-blue-700 mt-1">+ Weitere Auslaufzeit</button>
+                        <button type="button" @onclick="() => editAuslaufzeitAnzahl++" class="text-xs font-medium text-marke-600 hover:text-marke-700 mt-1">+ Weitere Auslaufzeit</button>
                     }
                 </div>
 
@@ -517,30 +517,30 @@
                                         <button type="button" @onclick="() => RemoveKontrollzeit(idx)" class="text-xs font-medium text-red-600 hover:text-red-700">Entfernen</button>
                                     }
                                 </div>
-                                <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" value="@GetKontrollzeit(idx)" @onchange="@(e => SetKontrollzeit(idx, e.Value?.ToString()))" />
+                                <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" value="@GetKontrollzeit(idx)" @onchange="@(e => SetKontrollzeit(idx, e.Value?.ToString()))" />
                             </div>
                         }
                     </div>
                     @if (editKontrollzeitAnzahl < 4)
                     {
-                        <button type="button" @onclick="() => editKontrollzeitAnzahl++" class="text-xs font-medium text-blue-600 hover:text-blue-700 mt-1">+ Weitere Kontrollzeit</button>
+                        <button type="button" @onclick="() => editKontrollzeitAnzahl++" class="text-xs font-medium text-marke-600 hover:text-marke-700 mt-1">+ Weitere Kontrollzeit</button>
                     }
                 </div>
 
                 <div class="border-t border-slate-100 pt-4 grid grid-cols-2 gap-4">
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Eigewicht (g)</label>
-                        <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.Eigewicht" />
+                        <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingEntry.Eigewicht" />
                     </div>
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Körpergewicht (kg)</label>
-                        <input type="number" min="0" step="0.001" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="EditKoerpergewichtKg" />
+                        <input type="number" min="0" step="0.001" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="EditKoerpergewichtKg" />
                     </div>
                 </div>
 
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Bemerkungen</label>
-                    <textarea class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" rows="3" @bind="editingEntry.Bemerkungen"></textarea>
+                    <textarea class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" rows="3" @bind="editingEntry.Bemerkungen"></textarea>
                 </div>
 
                 @if (!string.IsNullOrEmpty(editSaveMessage))
@@ -553,7 +553,7 @@
                     @onclick="() => editingEntry = null">
                     Abbrechen
                 </button>
-                <button class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-sm transition-colors"
+                <button class="px-4 py-2 text-sm font-semibold text-white bg-marke-600 rounded-lg hover:bg-marke-700 shadow-sm transition-colors"
                     @onclick="SaveEdit">
                     Speichern
                 </button>
@@ -593,21 +593,21 @@
                 <div class="p-6 space-y-4">
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Datum</label>
-                        <input type="date" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="newFeedDelivery.Date" />
+                        <input type="date" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="newFeedDelivery.Date" />
                     </div>
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Menge (kg)</label>
-                        <input type="number" step="1" min="1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="newFeedDelivery.AmountKg" placeholder="z.B. 2000" />
+                        <input type="number" step="1" min="1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="newFeedDelivery.AmountKg" placeholder="z.B. 2000" />
                     </div>
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Silo</label>
-                        <select class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="newFeedDelivery.SiloId">
+                        <select class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="newFeedDelivery.SiloId">
                             @foreach (var s in siloBestaende) { <option value="@s.SiloId">@s.Name</option> }
                         </select>
                     </div>
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Notiz (Optional)</label>
-                        <input type="text" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="newFeedDelivery.Notes" />
+                        <input type="text" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="newFeedDelivery.Notes" />
                     </div>
                     
                     @if (!string.IsNullOrEmpty(feedSaveMessage))
@@ -619,7 +619,7 @@
                     <button class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors" @onclick="() => showFeedModal = false">
                         Abbrechen
                     </button>
-                    <button class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-sm transition-colors" @onclick="SaveFeedDelivery">
+                    <button class="px-4 py-2 text-sm font-semibold text-white bg-marke-600 rounded-lg hover:bg-marke-700 shadow-sm transition-colors" @onclick="SaveFeedDelivery">
                         Speichern
                     </button>
                 </div>
