@@ -263,6 +263,22 @@
                             </div>
                             <div class="space-y-2">
                                 <label class="block text-sm font-medium text-slate-700">Licht</label>
+                                @if (bisherigeLichtVon != null && bisherigeLichtBis != null)
+                                {
+                                    <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2">
+                                        <p class="text-sm text-slate-700">Aktuelle Lichtzeit (<strong>@KurzeZeit(bisherigeLichtVon) – @KurzeZeit(bisherigeLichtBis) Uhr</strong>) beibehalten?</p>
+                                        <div class="flex gap-6">
+                                            <label class="flex items-center gap-2 text-sm text-slate-700">
+                                                <input type="radio" name="lichtBeibehalten" checked="@lichtBeibehalten" @onchange="() => SetLichtBeibehalten(true)" /> Ja
+                                            </label>
+                                            <label class="flex items-center gap-2 text-sm text-slate-700">
+                                                <input type="radio" name="lichtBeibehalten" checked="@(!lichtBeibehalten)" @onchange="() => SetLichtBeibehalten(false)" /> Nein, ändern
+                                            </label>
+                                        </div>
+                                    </div>
+                                }
+                                @if (!lichtBeibehalten || bisherigeLichtVon == null || bisherigeLichtBis == null)
+                                {
                                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     <div class="space-y-1.5">
                                         <span class="text-xs text-slate-500">Von</span>
@@ -273,6 +289,7 @@
                                         <InputText type="time" @bind-Value="model.LichtBis" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" placeholder="z.B. 22:00" />
                                     </div>
                                 </div>
+                                }
                             </div>
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div class="space-y-2">
@@ -371,6 +388,12 @@
     private int auslaufzeitAnzahl = 1;
     private List<Stall> stalls = new();
     private bool missingPreviousDayData = false;
+
+    // Lichtzeit vom letzten Eintrag des Stalls (Notion: "Lichtzeiten und Auslaufzeiten")
+    private string? bisherigeLichtVon;
+    private string? bisherigeLichtBis;
+    private bool lichtBeibehalten = true;
+    private (int StallId, DateTime Date)? lichtGeladenFuer;
     private bool isSuccess = false;
     private bool showStallError = false;
     private bool entryAlreadyExists = false;
@@ -456,6 +479,7 @@
             errorMessage = null;
             
             await CheckPreviousDayData();
+            await LoadBisherigeLichtzeit();
         }
 
         if (currentStep < 4)
@@ -469,6 +493,43 @@
         if (currentStep > 1)
         {
             currentStep--;
+        }
+    }
+
+    private async Task LoadBisherigeLichtzeit()
+    {
+        // Nur neu laden, wenn Stall oder Datum gewechselt wurden – sonst bleiben Änderungen des Nutzers erhalten
+        if (lichtGeladenFuer == (model.StallId, model.Date.Date)) return;
+        lichtGeladenFuer = (model.StallId, model.Date.Date);
+
+        using var context = await DbFactory.CreateDbContextAsync();
+        var letzte = await context.DailyEntries
+            .Where(e => e.StallId == model.StallId && e.Date < model.Date.Date
+                && e.LichtVon != null && e.LichtVon != "" && e.LichtBis != null && e.LichtBis != "")
+            .OrderByDescending(e => e.Date)
+            .Select(e => new { e.LichtVon, e.LichtBis })
+            .FirstOrDefaultAsync();
+
+        bisherigeLichtVon = letzte?.LichtVon;
+        bisherigeLichtBis = letzte?.LichtBis;
+        lichtBeibehalten = letzte != null;
+        if (letzte != null)
+        {
+            model.LichtVon = letzte.LichtVon;
+            model.LichtBis = letzte.LichtBis;
+        }
+    }
+
+    private static string KurzeZeit(string? zeit) =>
+        zeit != null && zeit.Length >= 5 ? zeit[..5] : zeit ?? "";
+
+    private void SetLichtBeibehalten(bool beibehalten)
+    {
+        lichtBeibehalten = beibehalten;
+        if (beibehalten)
+        {
+            model.LichtVon = bisherigeLichtVon;
+            model.LichtBis = bisherigeLichtBis;
         }
     }
 
@@ -598,6 +659,7 @@
         currentStep = 1;
         isSuccess = false;
         missingPreviousDayData = false;
+        lichtGeladenFuer = null;
     }
 
     private string GetStallName(int stallId)
