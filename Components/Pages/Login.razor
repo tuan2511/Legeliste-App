@@ -6,20 +6,20 @@
 
 <PageTitle>Login - LegelisteApp</PageTitle>
 
-<div class="min-h-screen bg-gradient-to-br from-slate-100 to-marke-50 flex items-center justify-center p-4">
+<div class="login-seite bg-gradient-to-br from-slate-100 to-marke-50 flex items-center justify-center p-4">
     <div class="w-full max-w-md">
         <!-- Logo & Title -->
-        <div class="text-center mb-8">
-            <div class="inline-flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl shadow-lg mb-4">
+        <div class="text-center mb-4 sm:mb-8">
+            <div class="inline-flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center overflow-hidden rounded-2xl shadow-lg mb-3 sm:mb-4">
                 <img src="favicon.png" alt="LegelisteApp" class="h-full w-full object-cover" />
             </div>
-            <h1 class="text-2xl font-bold text-slate-900">LegelisteApp</h1>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900">LegelisteApp</h1>
             <p class="text-sm text-slate-500 mt-1">Melden Sie sich mit Ihrem Konto an</p>
         </div>
 
         <!-- Card -->
         <div class="rounded-2xl border border-slate-200 bg-white shadow-xl overflow-hidden">
-            <div class="p-8">
+            <div class="p-5 sm:p-8">
                 @if (!string.IsNullOrEmpty(ErrorMessage))
                 {
                     <div class="mb-5 flex items-center gap-3 rounded-lg bg-red-50 border border-red-100 px-4 py-3">
@@ -32,7 +32,7 @@
 
                 <EditForm Model="LoginModel" OnValidSubmit="HandleLogin" FormName="LoginForm" method="post">
                     <DataAnnotationsValidator />
-                    <div class="space-y-5">
+                    <div class="space-y-4 sm:space-y-5">
                         <div class="space-y-1.5">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Benutzername</label>
                             <InputText id="username" 
@@ -60,14 +60,14 @@
             </div>
 
             <!-- Hinweis für Admins -->
-            <div class="border-t border-slate-100 bg-slate-50/70 px-8 py-5">
+            <div class="border-t border-slate-100 bg-slate-50/70 px-5 sm:px-8 py-3 sm:py-5">
                 <p class="text-xs text-slate-500 text-center">
                     Kein Konto? Bitte wenden Sie sich an Ihren Administrator.
                 </p>
             </div>
         </div>
 
-        <p class="text-center text-xs text-slate-400 mt-6">
+        <p class="text-center text-xs text-slate-400 mt-3 sm:mt-6">
             © @DateTime.Today.Year LegelisteApp ·
             <a href="impressum" class="hover:text-slate-600 hover:underline">Impressum</a> ·
             <a href="datenschutz" class="hover:text-slate-600 hover:underline">Datenschutz</a>

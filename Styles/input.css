@@ -209,3 +209,18 @@ button:disabled {
    das soll ohne sichtbaren Rahmen und ohne Markierung passieren. */
 h1:focus { outline: none; }
 h1 { -webkit-user-select: none; user-select: none; }
+
+/* Höhe des sichtbaren Bereichs (--vvh aus js/theme.js). 100vh ist auf Chrome/Android
+   größer als sichtbar und erzeugt sonst eine Scrollleiste, obwohl alles passt. */
+.min-h-sichtbar { min-height: var(--vvh, 100dvh); }
+/* Login: genau der sichtbare Bereich unter der Handy-Kopfleiste (3.5rem + 1px Rand),
+   damit die Seite nicht scrollt. Passt der Inhalt nicht (sehr kleines Handy), wächst sie mit. */
+.login-seite { min-height: calc(var(--vvh, 100dvh) - 3.5rem - 1px); }
+@media (min-width: 1024px) { .login-seite { min-height: var(--vvh, 100dvh); } }
+
+/* Touch-Geräte: keine sichtbaren Scrollleisten (Wischen funktioniert weiter).
+   Am PC mit Maus bleiben sie, dort braucht man sie zum Ziehen. */
+@media (pointer: coarse) {
+    * { scrollbar-width: none; }
+    *::-webkit-scrollbar { display: none; }
+}
