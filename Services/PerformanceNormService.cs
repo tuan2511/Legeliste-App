@@ -38,11 +38,13 @@ public class PerformanceNormService
         { 83, (77.4m, 67.6m) }, { 84, (76.8m, 67.6m) }, { 85, (76.3m, 67.7m) },
     };
 
-    // Liveability-Ankerpunkte aus dem Management Guide: Aufzucht 98-99%, Legeperiode
-    // 72 Wochen 95-96%, 100 Wochen 90-91% -> Mittelwerte als kumulierte Verlust-%-Kurve.
+    // Liveability-Ankerpunkte aus dem Management Guide für die Legeperiode: 72 Wochen 95-96%,
+    // 100 Wochen 90-91% -> Mittelwerte als kumulierte Verlust-%-Kurve. Die IST-Verluste zählen
+    // ab der Einstallung (Woche 18), deshalb beginnt auch die Norm dort bei 0 % und nicht mit
+    // den Aufzuchtverlusten (früher 1,5 %), die im Legebetrieb gar nicht anfallen.
     private static readonly (int Week, decimal LossPct)[] LossAnchors =
     {
-        (18, 1.5m), (72, 4.5m), (100, 9.5m)
+        (18, 0m), (72, 4.5m), (100, 9.5m)
     };
 
     public PerformanceNormService()
