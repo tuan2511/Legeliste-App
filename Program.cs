@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+// Kein "Server: Kestrel"-Header (verrät die Technik)
+builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -61,6 +63,9 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         };
     });
     
+// Browser merkt sich 1 Jahr lang, die Seite nur über HTTPS aufzurufen
+builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
+
 builder.Services.AddCascadingAuthenticationState();
 // Offene Blazor-Verbindungen prüfen die Anmeldung alle 5 Minuten neu
 builder.Services.AddScoped<Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider, RevalidierenderAuthStateProvider>();
@@ -106,7 +111,8 @@ System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = new System.Glob
 
 if (!app.Environment.IsDevelopment())
 {
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    // Live: Fehler nur als allgemeine Fehlerseite anzeigen, keine technischen Details an Besucher
+    app.UseExceptionHandler("/Error", createScopeForErrors: true);
     app.UseHsts();
 }
 

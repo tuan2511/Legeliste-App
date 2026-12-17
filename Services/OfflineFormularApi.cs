@@ -66,7 +66,7 @@ public static class OfflineFormularApi
             });
         });
 
-        api.MapPost("/eintraege", async (HttpContext http, OfflineEintrag e, ClaimsPrincipal user, IDbContextFactory<AppDbContext> dbFactory) =>
+        api.MapPost("/eintraege", [Microsoft.AspNetCore.Mvc.RequestSizeLimit(64 * 1024)] async (HttpContext http, OfflineEintrag e, ClaimsPrincipal user, IDbContextFactory<AppDbContext> dbFactory) =>
         {
             // Nur JSON annehmen: ein fremdes Formular kann keinen JSON-Request ohne CORS-Preflight senden
             if (http.Request.ContentType?.StartsWith("application/json", StringComparison.OrdinalIgnoreCase) != true)
