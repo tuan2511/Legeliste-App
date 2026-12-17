@@ -33,7 +33,7 @@
     {
         <div class="flex h-[50vh] items-center justify-center">
             <div class="flex flex-col items-center gap-3">
-                <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600"></div>
+                <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-marke-600"></div>
                 <p class="text-sm font-medium text-slate-500">Daten werden geladen...</p>
             </div>
         </div>
@@ -43,10 +43,10 @@
     <!-- View Switcher (Subtabs) -->
     <div class="flex gap-2 p-1 bg-slate-100 rounded-lg w-fit">
         <button class="px-4 py-1.5 text-sm font-medium rounded-md transition-all @(statsSubTab == 1 ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-700")" @onclick="() => SetStatsSubTab(1)">
-            🏢 Gesamtbetrieb
+            <span class="inline-flex items-center gap-1.5"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1"/></svg>Gesamtbetrieb</span>
         </button>
         <button class="px-4 py-1.5 text-sm font-medium rounded-md transition-all @(statsSubTab == 2 ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-700")" @onclick="() => SetStatsSubTab(2)">
-            🏠 Stall-Detail
+            <span class="inline-flex items-center gap-1.5"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>Stall-Detail</span>
         </button>
     </div>
 
@@ -81,7 +81,7 @@
             <div class="rounded-xl border border-slate-200/50 bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between pb-2">
                     <h3 class="text-sm font-medium text-slate-500">Eier heute</h3>
-                    <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="11" stroke-width="2"/><ellipse cx="12" cy="10" rx="3" ry="4" stroke-width="2"/></svg>
+                    <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linejoin="round" d="M12 3c-3.5 0-7 5.5-7 10.5a7 7 0 0014 0C19 8.5 15.5 3 12 3z"/></svg>
                 </div>
                 <div class="text-2xl font-bold tracking-tight text-slate-900">@todayEggs.ToString("N0")</div>
             </div>
@@ -109,10 +109,14 @@
         <div class="rounded-xl border border-slate-200/50 bg-white shadow-sm overflow-hidden">
             <div class="border-b border-slate-100 px-4 sm:px-6 py-4 flex flex-wrap gap-2 items-center justify-between">
                 <div>
-                    <h3 class="text-base font-semibold text-slate-900">📦 Futterbestand-Verlauf</h3>
-                    <p class="text-sm text-slate-500">Letzte 30 Tage · Aktuell: <strong style="color:@GetBalanceColor()">@GetLastBalance().ToString("N0") kg</strong></p>
+                    <h3 class="text-base font-semibold text-slate-900"><svg class="inline-block h-5 w-5 -mt-0.5 mr-1 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>Futterbestand-Verlauf</h3>
+                    <p class="text-sm text-slate-500">Ganzer Betrieb, letzte 30 Tage · Aktuell: <strong style="color:@GetBalanceColor()">@GetLastBalance().ToString("N0") kg</strong></p>
+                    @if (siloBestaende.Any())
+                    {
+                        <p class="text-xs text-slate-500 mt-0.5">@foreach (var s in siloBestaende) { <span class="mr-3"><svg class="inline-block h-4 w-4 align-[-3px] mr-0.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V8a5 5 0 0110 0v13M5 21h14M7 12h10M7 16h10"/></svg> @s.Name: <strong class="@(s.BestandKg < 0 ? "text-red-600" : "text-slate-700")">@s.BestandKg.ToString("N0") kg</strong></span> }</p>
+                    }
                 </div>
-                <button class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-sm min-h-[36px]"
+                <button class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-marke-600 rounded-lg hover:bg-marke-700 transition-colors shadow-sm min-h-[36px]"
                         @onclick="() => OpenFeedDeliveryModal(0)">
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                     Lieferung erfassen
@@ -134,7 +138,7 @@
     {
         <div class="mb-6 flex items-center gap-4">
             <label class="text-sm font-medium text-slate-700">Stall wählen:</label>
-            <select class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm focus:ring-2 focus:ring-blue-500/20 outline-none" @bind="detailStallId">
+            <select class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm focus:ring-2 focus:ring-marke-500/20 outline-none" @bind="detailStallId">
                 <option value="0">Bitte wählen...</option>
                 @foreach (var s in allStalls) { <option value="@s.Id">@s.Name</option> }
             </select>
@@ -170,7 +174,7 @@
                 <div class="rounded-xl border border-slate-200/50 bg-white p-5 shadow-sm col-span-full lg:col-span-1">
                     <div class="flex items-center justify-between pb-2">
                         <h3 class="text-sm font-medium text-slate-500">Futterbestand</h3>
-                        <button class="text-xs text-blue-600 hover:text-blue-800 font-medium" @onclick="() => OpenFeedDeliveryModal(detailStallId)">+ Lieferung</button>
+                        <span class="text-[10px] text-slate-400" title="Lieferungen an den Stall kommen über das Formular (Umbuchung aus dem Silo).">aus Formular</span>
                     </div>
                     <div class="flex items-center gap-3 mt-1">
                         @{
@@ -181,11 +185,43 @@
                         <div class="h-4 w-4 rounded-full @colorClass shadow-sm border border-slate-200/50"></div>
                         <div class="text-2xl font-bold text-slate-900">@balance.ToString("N0") kg</div>
                     </div>
-                    <div class="text-xs text-slate-50 mt-1">Status: @statusText</div>
+                    <div class="text-xs text-slate-500 mt-1">Status: @statusText</div>
                 </div>
             </div>
 
         }
+    }
+
+    @if (offlineKonflikte.Any())
+    {
+        <!-- Notion: "Offline-Formular" – offline erfasste Einträge, die nichts überschrieben haben -->
+        <div class="rounded-xl border border-orange-200 bg-orange-50 shadow-sm overflow-hidden">
+            <div class="border-b border-orange-100 px-6 py-4 bg-orange-100/50">
+                <h3 class="text-base font-semibold text-orange-900">Hinweis: Offline-Einträge mit Konflikt (@offlineKonflikte.Count)</h3>
+                <p class="text-xs text-orange-800">Diese Einträge wurden offline erfasst. Für Stall und Tag gab es beim Senden schon einen Eintrag, deshalb wurde nichts überschrieben. Bitte vergleichen und den bestehenden Eintrag bei Bedarf bearbeiten.</p>
+            </div>
+            <div class="divide-y divide-orange-100">
+                @foreach (var k in offlineKonflikte)
+                {
+                    var d = KonfliktDaten(k);
+                    <div class="px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div class="text-sm text-slate-700 space-y-1">
+                            <div class="font-semibold text-slate-900">@k.Stall?.Name · @k.Date.ToString("dd.MM.yyyy")</div>
+                            <div class="text-xs text-slate-500">von @k.Creator?.Username, erfasst @k.ErfasstAm.ToString("dd.MM.yyyy HH:mm"), gesendet @k.EmpfangenAm.ToString("dd.MM.yyyy HH:mm")</div>
+                            @if (d != null)
+                            {
+                                <div class="text-xs">Verluste @d.Verluste · Zugänge @(d.ZugaengeTiere ?? 0) · Eier @d.Eier1Wahl / @(d.Eier2Wahl ?? 0) · Futter @d.FutterKg kg · Wasser @d.WasserLiter L@(d.FutterlieferungKg is decimal fl ? $" · Lieferung {fl} kg" : "")@(string.IsNullOrEmpty(d.LichtVon) ? "" : $" · Licht {d.LichtVon}–{d.LichtBis}")</div>
+                                @if (!string.IsNullOrWhiteSpace(d.Bemerkungen))
+                                {
+                                    <div class="text-xs italic">„@d.Bemerkungen“</div>
+                                }
+                            }
+                        </div>
+                        <button class="shrink-0 rounded-lg border border-orange-300 bg-white px-3 py-2.5 sm:py-1.5 text-xs font-medium text-orange-800 hover:bg-orange-100" @onclick="() => KonfliktErledigt(k.Id)">Erledigt</button>
+                    </div>
+                }
+            </div>
+        </div>
     }
 
     @if (pendingEntries.Any())
@@ -195,7 +231,7 @@
                 <h3 class="text-base font-semibold text-amber-900">Offene Freigaben (@pendingEntries.Count)</h3>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
+                <table style="--tabelle-bg: var(--color-amber-50); --tabelle-kopf-bg: color-mix(in oklab, var(--color-amber-100) 30%, var(--color-amber-50))" class="tabelle-aktionen w-full text-left text-sm">
                     <thead class="bg-amber-100/30 text-amber-900 border-b border-amber-200">
                         <tr>
                             <th class="px-4 py-3 font-medium">Datum</th>
@@ -218,35 +254,35 @@
                                 </td>
                                 <td class="px-4 py-3">@entry.Stall?.Name</td>
                                 <td class="px-4 py-3 text-center">
-                                    @if (isAdmin) { <input type="number" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Verluste" placeholder="0" /> }
+                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-2 sm:py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Verluste" placeholder="0" /> }
                                     else { <span>@entry.Verluste</span> }
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    @if (isAdmin) { <input type="number" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.ZugaengeTiere" placeholder="0" /> }
+                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-2 sm:py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.ZugaengeTiere" placeholder="0" /> }
                                     else { <span>@(entry.ZugaengeTiere ?? 0)</span> }
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    @if (isAdmin) { <input type="number" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Eier1Wahl" placeholder="0" /> }
+                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-2 sm:py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Eier1Wahl" placeholder="0" /> }
                                     else { <span>@entry.Eier1Wahl</span> }
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    @if (isAdmin) { <input type="number" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Eier2Wahl" placeholder="0" /> }
+                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-2 sm:py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Eier2Wahl" placeholder="0" /> }
                                     else { <span>@entry.Eier2Wahl</span> }
                                 </td>
                                 <td class="px-4 py-3 text-center">
                                     <div class="flex flex-col items-center">
-                                        @if (isAdmin) { <input type="number" step="0.1" class="w-20 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.FutterKg" placeholder="0" /> }
+                                        @if (isAdmin) { <input type="number" min="0" step="0.1" class="w-20 rounded border-amber-200 px-2 py-2 sm:py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.FutterKg" placeholder="0" /> }
                                         else { <span>@((entry.FutterKg ?? 0).ToString("N1"))</span> }
                                         @if (entry.FutterlieferungKg.HasValue)
                                         {
-                                            <span class="text-[10px] text-blue-600 font-bold flex items-center gap-0.5 mt-0.5" title="Futterlieferung">
-                                                🚚 @entry.FutterlieferungKg.Value.ToString("N0")
+                                            <span class="text-[10px] text-marke-600 font-bold flex items-center gap-0.5 mt-0.5" title="Futterlieferung">
+                                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7M7.5 18.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17.5 18.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg> @entry.FutterlieferungKg.Value.ToString("N0")
                                             </span>
                                         }
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    @if (isAdmin) { <input type="number" step="0.1" class="w-20 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.WasserLiter" placeholder="0" /> }
+                                    @if (isAdmin) { <input type="number" min="0" step="0.1" class="w-20 rounded border-amber-200 px-2 py-2 sm:py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.WasserLiter" placeholder="0" /> }
                                     else { <span>@((entry.WasserLiter ?? 0).ToString("N1"))</span> }
                                 </td>
                                 <td class="px-4 py-3">
@@ -263,7 +299,7 @@
                                                     @onclick="() => RejectEntryAsync(entry)" title="Ablehnen">
                                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                             </button>
-                                            <button class="p-1.5 rounded-md bg-blue-600 text-white shadow-sm transition-all hover:bg-blue-700" 
+                                            <button class="p-1.5 rounded-md bg-marke-600 text-white shadow-sm transition-all hover:bg-marke-700" 
                                                     @onclick="() => StartEdit(entry)" title="Bearbeiten">
                                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                             </button>
@@ -283,22 +319,23 @@
             <h3 class="text-base font-semibold text-slate-900">Historie (Freigegebene Einträge)</h3>
             @if (isAdmin)
             {
-                <button class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700" @onclick="ExportLast7Days">Export (Excel)</button>
+                <button class="inline-flex items-center gap-2 rounded-lg bg-marke-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-marke-700" @onclick="ExportLast7Days">Export (Excel)</button>
+                <a href="api/backup" download data-enhance-nav="false" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50" title="Alle Daten als ZIP-Datei herunterladen und sicher ablegen (ohne Passwörter)"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Komplett-Backup</a>
             }
         </div>
         
         <div class="p-4 bg-slate-50 border-b border-slate-100 flex flex-wrap gap-4 items-end">
-            <select class="block rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700" @bind="filterStallId" @bind:after="ApplyFilter">
+            <select class="block rounded-lg border border-slate-200 bg-white px-3 py-2 sm:py-1.5 text-xs text-slate-700" @bind="filterStallId" @bind:after="ApplyFilter">
                 <option value="0">Alle Ställe</option>
                 @foreach (var s in allStalls) { <option value="@s.Id">@s.Name</option> }
             </select>
-            <input type="date" class="block rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700" @bind="filterFrom" @bind:after="ApplyFilter" />
-            <input type="date" class="block rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700" @bind="filterTo" @bind:after="ApplyFilter" />
-            <button class="text-xs font-medium text-slate-500 hover:text-slate-900" @onclick="ResetFilter">Reset</button>
+            <input type="date" class="block rounded-lg border border-slate-200 bg-white px-3 py-2 sm:py-1.5 text-xs text-slate-700" @bind="filterFrom" @bind:after="ApplyFilter" />
+            <input type="date" class="block rounded-lg border border-slate-200 bg-white px-3 py-2 sm:py-1.5 text-xs text-slate-700" @bind="filterTo" @bind:after="ApplyFilter" />
+            <button class="px-2 py-2 text-xs font-medium text-slate-500 hover:text-slate-900" @onclick="ResetFilter">Zurücksetzen</button>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
+            <table class="tabelle-aktionen w-full text-left text-sm">
                 <thead>
                     <tr class="bg-slate-50/80 text-slate-500 border-b border-slate-200">
                         <th class="px-3 py-3 text-[10px] font-bold uppercase tracking-wider">Datum</th>
@@ -351,8 +388,8 @@
                                     <span>@((entry.FutterKg ?? 0).ToString("N1"))kg</span>
                                     @if (entry.FutterlieferungKg.HasValue)
                                     {
-                                        <span class="text-[9px] text-blue-600 font-bold bg-blue-50 px-1 rounded flex items-center gap-0.5 mt-0.5" title="Futterlieferung">
-                                            🚚 @entry.FutterlieferungKg.Value.ToString("N0")
+                                        <span class="text-[9px] text-marke-600 font-bold bg-marke-50 px-1 rounded flex items-center gap-0.5 mt-0.5" title="Futterlieferung">
+                                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7M7.5 18.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17.5 18.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg> @entry.FutterlieferungKg.Value.ToString("N0")
                                         </span>
                                     }
                                 </div>
@@ -363,7 +400,7 @@
                                 @if (isAdmin)
                                 {
                                     <div class="flex justify-center gap-1">
-                                        <button class="p-1 text-slate-400 hover:text-blue-600 transition-colors" @onclick="() => StartEdit(entry)">
+                                        <button class="p-1 text-slate-400 hover:text-marke-600 transition-colors" @onclick="() => StartEdit(entry)">
                                             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                         </button>
                                         <button class="p-1 text-slate-400 hover:text-red-600 transition-colors" @onclick="() => AskDelete(entry.Id)">
@@ -383,60 +420,60 @@
 
 @if (editingEntry != null)
 {
-    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="modal-overlay fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
         <div class="w-full max-w-lg rounded-xl bg-white shadow-2xl overflow-hidden border border-slate-200">
             <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
                 <div>
                     <h3 class="text-base font-bold text-slate-900">Eintrag bearbeiten</h3>
                     <p class="text-xs text-slate-500 mt-0.5">@editingEntry.Date.ToShortDateString() – @editingEntry.Stall?.Name</p>
                 </div>
-                <button @onclick="() => editingEntry = null" class="p-1 text-slate-400 hover:text-slate-600 transition-colors">
+                <button @onclick="() => editingEntry = null" aria-label="Schließen" class="p-1 text-slate-400 hover:text-slate-600 transition-colors">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
             </div>
-            <div class="p-6 overflow-y-auto max-h-[70vh] space-y-4">
+            <div class="p-6 overflow-y-auto max-h-[60dvh] space-y-4">
                 <div class="grid grid-cols-2 gap-4">
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Eier 1. Wahl</label>
-                        <input type="number" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.Eier1Wahl" />
+                        <input type="number" min="0" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingEntry.Eier1Wahl" />
                     </div>
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Eier 2. Wahl</label>
-                        <input type="number" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.Eier2Wahl" />
+                        <input type="number" min="0" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingEntry.Eier2Wahl" />
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futter (kg)</label>
-                        <input type="number" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.FutterKg" />
+                        <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingEntry.FutterKg" />
                     </div>
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Wasser (l)</label>
-                        <input type="number" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.WasserLiter" />
+                        <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingEntry.WasserLiter" />
                     </div>
                 </div>
 
                 <div class="space-y-1">
-                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futterlieferung (optional, in kg)</label>
-                    <input type="number" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20 border-blue-200 bg-blue-50/30" @bind="editingEntry.FutterlieferungKg" />
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider" title="Futter, das aus dem Silo in den Futterbehälter dieses Stalls gefüllt wurde. Lieferungen ins Silo stehen auf der Seite Futterlieferungen.">Futterlieferung an den Stall (optional, in kg) ⓘ</label>
+                    <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20 border-marke-200 bg-marke-50/30" @bind="editingEntry.FutterlieferungKg" />
                 </div>
 
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Verluste</label>
-                    <input type="number" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-red-500/20" @bind="editingEntry.Verluste" />
+                    <input type="number" min="0" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-red-500/20" @bind="editingEntry.Verluste" />
                 </div>
 
                 <div class="border-t border-slate-100 pt-4 grid grid-cols-2 gap-4">
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Licht Von</label>
-                        <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" value="@editingEntry.LichtVon" @onchange="@(e => editingEntry.LichtVon = e.Value?.ToString())" />
+                        <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" value="@editingEntry.LichtVon" @onchange="@(e => editingEntry.LichtVon = e.Value?.ToString())" />
                     </div>
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Licht Bis</label>
-                        <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" value="@editingEntry.LichtBis" @onchange="@(e => editingEntry.LichtBis = e.Value?.ToString())" />
+                        <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" value="@editingEntry.LichtBis" @onchange="@(e => editingEntry.LichtBis = e.Value?.ToString())" />
                     </div>
                 </div>
 
@@ -446,17 +483,23 @@
                     {
                         var idx = i;
                         <div class="mt-1">
-                            <label class="text-xs text-slate-500">Auslaufzeit @(idx + 1)</label>
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs text-slate-500">Auslaufzeit @(idx + 1)</label>
+                                @if (idx >= 1)
+                                {
+                                    <button type="button" @onclick="() => RemoveAuslaufzeit(idx)" class="text-xs font-medium text-red-600 hover:text-red-700">Entfernen</button>
+                                }
+                            </div>
                             <div class="flex items-center gap-2">
-                                <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" value="@GetAuslaufVon(idx)" @onchange="@(e => SetAuslaufVon(idx, e.Value?.ToString()))" />
+                                <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" value="@GetAuslaufVon(idx)" @onchange="@(e => SetAuslaufVon(idx, e.Value?.ToString()))" />
                                 <span class="shrink-0 text-sm text-slate-400">bis</span>
-                                <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" value="@GetAuslaufBis(idx)" @onchange="@(e => SetAuslaufBis(idx, e.Value?.ToString()))" />
+                                <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" value="@GetAuslaufBis(idx)" @onchange="@(e => SetAuslaufBis(idx, e.Value?.ToString()))" />
                             </div>
                         </div>
                     }
                     @if (editAuslaufzeitAnzahl < 4)
                     {
-                        <button type="button" @onclick="() => editAuslaufzeitAnzahl++" class="text-xs font-medium text-blue-600 hover:text-blue-700 mt-1">+ Weitere Auslaufzeit</button>
+                        <button type="button" @onclick="() => editAuslaufzeitAnzahl++" class="text-xs font-medium text-marke-600 hover:text-marke-700 mt-1">+ Weitere Auslaufzeit</button>
                     }
                 </div>
 
@@ -467,39 +510,50 @@
                         {
                             var idx = i;
                             <div class="space-y-1">
-                                <label class="text-xs text-slate-500">@(idx + 1). Kontrolle</label>
-                                <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" value="@GetKontrollzeit(idx)" @onchange="@(e => SetKontrollzeit(idx, e.Value?.ToString()))" />
+                                <div class="flex items-center justify-between">
+                                    <label class="text-xs text-slate-500">@(idx + 1). Kontrolle</label>
+                                    @if (idx >= 2)
+                                    {
+                                        <button type="button" @onclick="() => RemoveKontrollzeit(idx)" class="text-xs font-medium text-red-600 hover:text-red-700">Entfernen</button>
+                                    }
+                                </div>
+                                <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" value="@GetKontrollzeit(idx)" @onchange="@(e => SetKontrollzeit(idx, e.Value?.ToString()))" />
                             </div>
                         }
                     </div>
                     @if (editKontrollzeitAnzahl < 4)
                     {
-                        <button type="button" @onclick="() => editKontrollzeitAnzahl++" class="text-xs font-medium text-blue-600 hover:text-blue-700 mt-1">+ Weitere Kontrollzeit</button>
+                        <button type="button" @onclick="() => editKontrollzeitAnzahl++" class="text-xs font-medium text-marke-600 hover:text-marke-700 mt-1">+ Weitere Kontrollzeit</button>
                     }
                 </div>
 
                 <div class="border-t border-slate-100 pt-4 grid grid-cols-2 gap-4">
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Eigewicht (g)</label>
-                        <input type="number" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.Eigewicht" />
+                        <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingEntry.Eigewicht" />
                     </div>
                     <div class="space-y-1">
-                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Körpergewicht (g)</label>
-                        <input type="number" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.Koerpergewicht" />
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Körpergewicht (kg)</label>
+                        <input type="number" min="0" step="0.001" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="EditKoerpergewichtKg" />
                     </div>
                 </div>
 
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Bemerkungen</label>
-                    <textarea class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" rows="3" @bind="editingEntry.Bemerkungen"></textarea>
+                    <textarea class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" rows="3" @bind="editingEntry.Bemerkungen"></textarea>
                 </div>
+
+                @if (!string.IsNullOrEmpty(editSaveMessage))
+                {
+                    <div class="rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-700">@editSaveMessage</div>
+                }
             </div>
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
                 <button class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
                     @onclick="() => editingEntry = null">
                     Abbrechen
                 </button>
-                <button class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-sm transition-colors"
+                <button class="px-4 py-2 text-sm font-semibold text-white bg-marke-600 rounded-lg hover:bg-marke-700 shadow-sm transition-colors"
                     @onclick="SaveEdit">
                     Speichern
                 </button>
@@ -510,7 +564,7 @@
 
 @if (showDeleteConfirm)
 {
-    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="modal-overlay fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
         <div class="w-full max-w-sm rounded-xl bg-white shadow-2xl p-6 text-center border border-slate-200">
             <h3 class="text-lg font-bold text-slate-900 mb-2">Eintrag löschen?</h3>
             <p class="text-sm text-slate-500 mb-6">Möchten Sie diesen Eintrag wirklich permanent löschen?</p>
@@ -525,35 +579,35 @@
     <!-- Feed Delivery Modal -->
     @if (showFeedModal)
     {
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
             <div class="w-full max-w-sm rounded-xl bg-white shadow-2xl overflow-hidden border border-slate-200">
                 <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                     <div>
-                        <h3 class="text-base font-bold text-slate-900">Futterlieferung eintragen</h3>
+                        <h3 class="text-base font-bold text-slate-900">Lieferung ins Silo eintragen</h3>
+                        <p class="text-xs text-slate-500">Lieferungen an die Ställe kommen über das Formular.</p>
                     </div>
-                    <button @onclick="() => showFeedModal = false" class="p-1 text-slate-400 hover:text-slate-600 transition-colors">
+                    <button @onclick="() => showFeedModal = false" aria-label="Schließen" class="p-1 text-slate-400 hover:text-slate-600 transition-colors">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
                 <div class="p-6 space-y-4">
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Datum</label>
-                        <input type="date" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="newFeedDelivery.Date" />
+                        <input type="date" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="newFeedDelivery.Date" />
                     </div>
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Menge (kg)</label>
-                        <input type="number" step="1" min="1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="newFeedDelivery.AmountKg" placeholder="z.B. 2000" />
+                        <input type="number" step="1" min="1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="newFeedDelivery.AmountKg" placeholder="z.B. 2000" />
                     </div>
                     <div class="space-y-1">
-                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Stall (optional)</label>
-                        <select class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="newFeedDelivery.StallId">
-                            <option value="">Alle Стälle (globale Lieferung)</option>
-                            @foreach (var s in allStalls) { <option value="@s.Id">@s.Name</option> }
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Silo</label>
+                        <select class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="newFeedDelivery.SiloId">
+                            @foreach (var s in siloBestaende) { <option value="@s.SiloId">@s.Name</option> }
                         </select>
                     </div>
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Notiz (Optional)</label>
-                        <input type="text" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="newFeedDelivery.Notes" />
+                        <input type="text" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="newFeedDelivery.Notes" />
                     </div>
                     
                     @if (!string.IsNullOrEmpty(feedSaveMessage))
@@ -565,7 +619,7 @@
                     <button class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors" @onclick="() => showFeedModal = false">
                         Abbrechen
                     </button>
-                    <button class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-sm transition-colors" @onclick="SaveFeedDelivery">
+                    <button class="px-4 py-2 text-sm font-semibold text-white bg-marke-600 rounded-lg hover:bg-marke-700 shadow-sm transition-colors" @onclick="SaveFeedDelivery">
                         Speichern
                     </button>
                 </div>
@@ -580,6 +634,7 @@
     private bool isAdmin = false;
 
     private List<DailyEntry> pendingEntries = new();
+    private List<OfflineKonflikt> offlineKonflikte = new();
     private List<DailyEntry> historyEntries = new();
     private List<DailyEntry> allHistoryEntries = new();
     private List<StallStatistic> stallStats = new();
@@ -598,6 +653,35 @@
     private DailyEntry? editingEntry = null;
     private int editAuslaufzeitAnzahl = 1;
     private int editKontrollzeitAnzahl = 2;
+    private string editSaveMessage = "";
+
+    private decimal? EditKoerpergewichtKg
+    {
+        get => editingEntry?.Koerpergewicht / 1000;
+        set { if (editingEntry != null) editingEntry.Koerpergewicht = value * 1000; }
+    }
+
+    private void RemoveAuslaufzeit(int index)
+    {
+        for (int i = index; i < 3; i++)
+        {
+            SetAuslaufVon(i, GetAuslaufVon(i + 1));
+            SetAuslaufBis(i, GetAuslaufBis(i + 1));
+        }
+        SetAuslaufVon(3, null);
+        SetAuslaufBis(3, null);
+        editAuslaufzeitAnzahl--;
+    }
+
+    private void RemoveKontrollzeit(int index)
+    {
+        for (int i = index; i < 3; i++)
+        {
+            SetKontrollzeit(i, GetKontrollzeit(i + 1));
+        }
+        SetKontrollzeit(3, null);
+        editKontrollzeitAnzahl--;
+    }
 
     private string? GetAuslaufVon(int i) => i switch { 0 => editingEntry?.Auslaufzeit1Von, 1 => editingEntry?.Auslaufzeit2Von, 2 => editingEntry?.Auslaufzeit3Von, _ => editingEntry?.Auslaufzeit4Von };
     private string? GetAuslaufBis(int i) => i switch { 0 => editingEntry?.Auslaufzeit1Bis, 1 => editingEntry?.Auslaufzeit2Bis, 2 => editingEntry?.Auslaufzeit3Bis, _ => editingEntry?.Auslaufzeit4Bis };
@@ -625,6 +709,7 @@
     private bool showFeedModal = false;
     private FeedDelivery newFeedDelivery = new() { Date = DateTime.Today, AmountKg = 0 };
     private string feedSaveMessage = "";
+    private List<LegelisteApp.Services.FutterBilanz.SiloBestand> siloBestaende = new();
 
     // Futterbestand-Verlauf für das Diagramm
     private List<(DateTime Date, decimal BalanceKg)> inventoryHistory = new();
@@ -668,6 +753,14 @@
 
         allStalls = await context.Stalls.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
 
+        offlineKonflikte = await context.OfflineKonflikte
+            .Include(k => k.Stall)
+            .Include(k => k.Creator)
+            .Where(k => !k.Erledigt)
+            .OrderBy(k => k.Date)
+            .AsNoTracking()
+            .ToListAsync();
+
         // Offene Freigaben
         pendingEntries = await context.DailyEntries
             .Include(e => e.Stall)
@@ -681,7 +774,7 @@
             .Include(e => e.Stall)
             .Include(e => e.Creator)
             .Include(e => e.ApprovedBy)
-            .Where(e => e.Status == EntryStatus.Freigegeben)
+            .Where(e => e.Status == EntryStatus.Freigegeben && e.DurchgangId == null) // nur laufende Durchgänge; alte stehen im Archiv
             .OrderByDescending(e => e.Date)
             .AsNoTracking()
             .ToListAsync();
@@ -701,34 +794,55 @@
                 .Where(e => e.StallId == stall.Id && e.Date >= stall.Einstallungsdatum)
                 .Sum(e => e.FutterKg ?? 0);
 
-            var feedDelivered = await context.FeedDeliveries
-                .Where(fd => (fd.StallId == null || fd.StallId == stall.Id) && fd.Date >= stall.Einstallungsdatum)
-                .SumAsync(fd => fd.AmountKg);
+            // Zugang im Stall: Futterlieferungen aus dem Formular (Umbuchung aus dem Silo) + alte direkte Stall-Lieferungen
+            var feedDelivered = allHistoryEntries
+                    .Where(e => e.StallId == stall.Id && e.Date >= stall.Einstallungsdatum)
+                    .Sum(e => e.FutterlieferungKg ?? 0)
+                + await context.FeedDeliveries
+                    .Where(fd => fd.StallId == stall.Id && fd.SiloId == null && fd.Date >= stall.Einstallungsdatum)
+                    .SumAsync(fd => fd.AmountKg);
 
             stallStats.Add(new StallStatistic
             {
                 StallName = stall.Name,
                 Anfangsbestand = stall.AnfangsbestandTiere,
-                AktuellLebend = stall.AnfangsbestandTiere - netChanges,
-                Verluste = allHistoryEntries.Where(e => e.StallId == stall.Id).Sum(e => e.Verluste ?? 0),
+                // Ausgestallte Ställe haben keinen Bestand mehr; alte Massen-Ausstallungs-Einträge (IstAusgestallt) sind keine Verluste
+                AktuellLebend = stall.AusstallungsDatum != null ? 0 : stall.AnfangsbestandTiere - netChanges,
+                Verluste = allHistoryEntries.Where(e => e.StallId == stall.Id && !e.IstAusgestallt).Sum(e => e.Verluste ?? 0),
                 FeedBalanceKg = feedDelivered - feedConsumed
             });
         }
 
         // Futterbestand-Verlauf für Diagramm (letzte 30 Tage, global)
+        siloBestaende = await LegelisteApp.Services.FutterBilanz.SiloBestaendeAsync(context);
         inventoryHistory.Clear();
         var allDeliveries = await context.FeedDeliveries
             .OrderBy(fd => fd.Date)
             .ToListAsync();
-        var totalDelivered = allDeliveries.Sum(fd => fd.AmountKg);
+        // Zugang für den Betrieb: Lieferungen ins Silo (bzw. alte direkte) + Formular-Lieferungen an Ställe ohne Silo.
+        // Umbuchungen Silo -> Stall ändern den Gesamtbestand nicht.
+        var stallsOhneSilo = allStalls.Where(s => s.SiloId == null).Select(s => s.Id).ToHashSet();
+        decimal ZugangAm(DateTime day) =>
+            allDeliveries.Where(fd => fd.Date.Date == day.Date).Sum(fd => fd.AmountKg)
+            + allHistoryEntries.Where(e => stallsOhneSilo.Contains(e.StallId) && e.Date.Date == day.Date).Sum(e => e.FutterlieferungKg ?? 0);
+        var totalDelivered = allDeliveries.Sum(fd => fd.AmountKg)
+            + allHistoryEntries.Where(e => stallsOhneSilo.Contains(e.StallId)).Sum(e => e.FutterlieferungKg ?? 0);
         var allConsumed = allHistoryEntries
             .Where(e => e.Status == EntryStatus.Freigegeben)
             .Sum(e => e.FutterKg ?? 0);
-        decimal runningBalance = totalDelivered;
+        // Stand vor dem 30-Tage-Fenster, damit der letzte Tag den aktuellen Bestand zeigt
+        decimal runningBalance = totalDelivered - allConsumed;
         for (int i = 29; i >= 0; i--)
         {
             var day = DateTime.Today.AddDays(-i);
-            var dayDelivered = allDeliveries.Where(fd => fd.Date.Date == day.Date).Sum(fd => fd.AmountKg);
+            runningBalance -= ZugangAm(day) - allHistoryEntries
+                .Where(e => e.Status == EntryStatus.Freigegeben && e.Date.Date == day.Date)
+                .Sum(e => e.FutterKg ?? 0);
+        }
+        for (int i = 29; i >= 0; i--)
+        {
+            var day = DateTime.Today.AddDays(-i);
+            var dayDelivered = ZugangAm(day);
             var dayConsumed = allHistoryEntries
                 .Where(e => e.Status == EntryStatus.Freigegeben && e.Date.Date == day.Date)
                 .Sum(e => e.FutterKg ?? 0);
@@ -776,6 +890,7 @@
 
     private void StartEdit(DailyEntry entry)
     {
+        editSaveMessage = "";
         // Erstelle eine Kopie damit Abbrechen kein Problem macht
         editingEntry = new DailyEntry
         {
@@ -810,6 +925,13 @@
     private async Task SaveEdit()
     {
         if (editingEntry == null) return;
+
+        if (editingEntry.HasNegativeValues())
+        {
+            editSaveMessage = "Zahlenwerte dürfen nicht negativ sein.";
+            return;
+        }
+
         using var context = await DbFactory.CreateDbContextAsync();
         var dbEntry = await context.DailyEntries.FindAsync(editingEntry.Id);
         if (dbEntry != null)
@@ -900,6 +1022,12 @@
             return;
         }
 
+        if (entry.HasNegativeValues())
+        {
+            await JS.InvokeVoidAsync("alert", "Fehler: Zahlenwerte dürfen nicht negativ sein.");
+            return;
+        }
+
         using var context = await DbFactory.CreateDbContextAsync();
         
         // Da 'entry' aus einer vorherigen Context-Instanz stammt, müssen wir es attachen oder neu laden
@@ -949,6 +1077,13 @@
             return;
         }
         
+        if (newFeedDelivery.SiloId == null)
+        {
+            feedSaveMessage = "Bitte ein Silo wählen (Silos anlegen auf der Seite Futterlieferungen).";
+            return;
+        }
+        newFeedDelivery.StallId = null;
+
         using var context = await DbFactory.CreateDbContextAsync();
         context.FeedDeliveries.Add(newFeedDelivery);
         await context.SaveChangesAsync();
@@ -959,9 +1094,22 @@
 
     private void OpenFeedDeliveryModal(int stallId)
     {
-        newFeedDelivery = new FeedDelivery { StallId = stallId > 0 ? stallId : null, Date = DateTime.Today, AmountKg = 0 };
+        newFeedDelivery = new FeedDelivery { SiloId = siloBestaende.FirstOrDefault()?.SiloId, Date = DateTime.Today, AmountKg = 0 };
         feedSaveMessage = "";
         showFeedModal = true;
+    }
+
+    private static LegelisteApp.Services.OfflineFormularApi.OfflineEintrag? KonfliktDaten(OfflineKonflikt k)
+    {
+        try { return System.Text.Json.JsonSerializer.Deserialize<LegelisteApp.Services.OfflineFormularApi.OfflineEintrag>(k.DatenJson); }
+        catch { return null; }
+    }
+
+    private async Task KonfliktErledigt(int id)
+    {
+        using var context = await DbFactory.CreateDbContextAsync();
+        await context.OfflineKonflikte.Where(k => k.Id == id).ExecuteUpdateAsync(u => u.SetProperty(k => k.Erledigt, true));
+        offlineKonflikte.RemoveAll(k => k.Id == id);
     }
 
     private async Task ExportLast7Days()
@@ -973,7 +1121,7 @@
             using var context = await DbFactory.CreateDbContextAsync();
             var entriesToExport = await context.DailyEntries
                 .Include(e => e.Stall)
-                .Where(e => e.Status == EntryStatus.Freigegeben)
+                .Where(e => e.Status == EntryStatus.Freigegeben && e.DurchgangId == null)
                 .OrderBy(e => e.StallId)
                 .ThenBy(e => e.Date)
                 .ToListAsync();
@@ -1049,8 +1197,8 @@
         {
             int gy = (int)Math.Round(padT + gi * (double)chartH / 4);
             double gVal = maxBal - gi * range / 4;
-            sb.Append($"<line x1=\"{padL}\" y1=\"{gy}\" x2=\"{svgW - padR}\" y2=\"{gy}\" stroke=\"#f1f5f9\" stroke-width=\"1\"/>");
-            sb.Append($"<text x=\"{padL - 6}\" y=\"{gy + 4}\" text-anchor=\"end\" font-size=\"9\" fill=\"#94a3b8\">{gVal.ToString("N0", ic)} kg</text>");
+            sb.Append($"<line x1=\"{padL}\" y1=\"{gy}\" x2=\"{svgW - padR}\" y2=\"{gy}\" style=\"stroke:var(--color-slate-100)\" stroke-width=\"1\"/>");
+            sb.Append($"<text x=\"{padL - 6}\" y=\"{gy + 4}\" text-anchor=\"end\" font-size=\"9\" style=\"fill:var(--color-slate-400)\">{gVal.ToString("N0", ic)} kg</text>");
         }
 
         // X-Labels (Integer-Koordinaten)
@@ -1058,7 +1206,7 @@
         for (int li = 0; li < n; li += labelStep)
         {
             int lx = (int)Math.Round(padL + (n > 1 ? (sortedHistory[li].Date.Ticks - minDateTicks) / dateRange * chartW : chartW / 2.0));
-            sb.Append($"<text x=\"{lx}\" y=\"{svgH}\" text-anchor=\"middle\" font-size=\"8\" fill=\"#94a3b8\">{sortedHistory[li].Date.ToString("dd.MM.", ic)}</text>");
+            sb.Append($"<text x=\"{lx}\" y=\"{svgH}\" text-anchor=\"middle\" font-size=\"8\" style=\"fill:var(--color-slate-400)\">{sortedHistory[li].Date.ToString("dd.MM.", ic)}</text>");
         }
 
         // Punkte berechnen – Koordinaten als InvariantCulture-Strings speichern

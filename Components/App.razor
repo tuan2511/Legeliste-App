@@ -4,10 +4,13 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <!-- Interne App: nicht in Suchmaschinen aufnehmen -->
+    <meta name="robots" content="noindex, nofollow" />
+    <script src="js/theme.js"></script>
     <base href="/" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Schrift Inter liegt lokal unter wwwroot/fonts (siehe Styles/fonts.css) -->
+    <link rel="preload" href="/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Tailwind CSS – lokal generiert via Standalone CLI (kein CDN!) -->
     <link rel="stylesheet" href="css/tailwind.css" />
     <link rel="stylesheet" href="css/mobile.css" />
@@ -16,7 +19,8 @@
     <ImportMap />
     <link rel="icon" type="image/png" href="favicon.png" />
     <HeadOutlet />
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chart.js 4.6.3 lokal (feste Version, kein fremder Server). Update: npm pack chart.js, dist/chart.umd.min.js hierher kopieren -->
+    <script src="@Assets["lib/chartjs/chart.umd.min.js"]"></script>
 </head>
 
 <body class="min-h-screen bg-slate-50 text-slate-900">

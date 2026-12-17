@@ -25,7 +25,7 @@
     {
         <div class="lg:col-span-12 flex h-[50vh] items-center justify-center">
             <div class="flex flex-col items-center gap-3">
-                <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600"></div>
+                <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-marke-600"></div>
                 <p class="text-sm font-medium text-slate-500">Daten werden geladen...</p>
             </div>
         </div>
@@ -58,18 +58,19 @@
                     <div class="space-y-4">
                         <div class="space-y-1">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Benutzername</label>
-                            <InputText @bind-Value="newUser.Username" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" />
+                            <InputText @bind-Value="newUser.Username" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" />
                             <ValidationMessage For="@(() => newUser.Username)" class="text-xs text-red-500 mt-1" />
                         </div>
 
                         <div class="space-y-1">
-                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Passwort</label>
-                            <InputText @bind-Value="password" type="password" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" />
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Start-Passwort</label>
+                            <InputText @bind-Value="password" type="password" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" />
+                            <p class="text-xs text-slate-400">Mindestens 8 Zeichen. Der Benutzer muss es bei der ersten Anmeldung ändern.</p>
                         </div>
                         
                         <div class="space-y-1">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Rolle</label>
-                            <InputSelect @bind-Value="newUser.Role" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20">
+                            <InputSelect @bind-Value="newUser.Role" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20">
                                 @foreach (var role in Enum.GetValues<UserRole>())
                                 {
                                     <option value="@role">@role</option>
@@ -77,7 +78,7 @@
                             </InputSelect>
                         </div>
                         
-                        <button type="submit" class="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition-colors min-h-[44px]">
+                        <button type="submit" class="w-full rounded-lg bg-marke-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-marke-700 transition-colors min-h-[44px]">
                             Benutzer anlegen
                         </button>
                     </div>
@@ -94,7 +95,7 @@
                 <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">@users.Count Benutzer</span>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
+                <table class="tabelle-aktionen w-full text-left text-sm">
                     <thead>
                         <tr class="bg-slate-50/80 text-slate-500 border-b border-slate-200 uppercase text-[10px] font-bold tracking-wider">
                             <th class="px-6 py-3">ID</th>
@@ -118,7 +119,7 @@
                                     </div>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium @(user.Role == UserRole.Admin ? "bg-purple-100 text-purple-700" : "bg-blue-100 text-blue-700")">
+                                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium @(user.Role == UserRole.Admin ? "bg-purple-100 text-purple-700" : "bg-marke-100 text-marke-700")">
                                         @user.Role
                                     </span>
                                 </td>
@@ -126,12 +127,16 @@
                                     <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium @(user.IsActive ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700")">
                                         @(user.IsActive ? "Aktiv" : "Inaktiv")
                                     </span>
+                                    @if (user.LockedUntil is DateTime gesperrtBis && gesperrtBis > DateTime.UtcNow)
+                                    {
+                                        <span class="ml-1 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700" title="Zu viele falsche Passwörter. Bearbeiten und Speichern hebt die Sperre auf.">Gesperrt bis @gesperrtBis.ToLocalTime().ToString("HH:mm")</span>
+                                    }
                                 </td>
-                                <td class="px-6 py-4 text-right">
+                                <td class="px-6 py-4 text-right whitespace-nowrap">
                                     @if (!user.Username.Equals("admin", StringComparison.OrdinalIgnoreCase))
                                     {
                                         var localUser = user;
-                                        <button class="text-blue-500 hover:text-blue-700 p-1 transition-colors mr-2" @onclick="() => OpenEditModal(localUser)" title="Bearbeiten">
+                                        <button class="text-marke-500 hover:text-marke-700 p-1 transition-colors mr-2" @onclick="() => OpenEditModal(localUser)" title="Bearbeiten">
                                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
                                         </button>
                                         <button class="text-red-500 hover:text-red-700 p-1 transition-colors" @onclick="() => DeleteUser(localUser)" title="Löschen">
@@ -151,11 +156,11 @@
 
 @if (editingUser != null)
 {
-    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="modal-overlay fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
         <div class="w-full max-w-sm rounded-xl bg-white shadow-2xl overflow-hidden border border-slate-200">
             <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
                 <h3 class="text-base font-bold text-slate-900">Benutzer bearbeiten</h3>
-                <button @onclick="() => editingUser = null" class="p-1 text-slate-400 hover:text-slate-600 transition-colors">
+                <button @onclick="() => editingUser = null" aria-label="Schließen" class="p-1 text-slate-400 hover:text-slate-600 transition-colors">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
@@ -167,15 +172,15 @@
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Status</label>
                     <div class="flex items-center gap-2 mt-2">
-                        <input type="checkbox" id="isActiveCheck" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 disabled:opacity-50" @bind="editIsActive" disabled="@(editingUser.Username.Equals(currentUserName, StringComparison.OrdinalIgnoreCase))" />
+                        <input type="checkbox" id="isActiveCheck" class="h-4 w-4 rounded border-slate-300 text-marke-600 focus:ring-marke-500 disabled:opacity-50" @bind="editIsActive" disabled="@(editingUser.Username.Equals(currentUserName, StringComparison.OrdinalIgnoreCase))" />
                         <label for="isActiveCheck" class="text-sm font-medium text-slate-700">Benutzer ist aktiv</label>
                     </div>
                 </div>
                 
                 <div class="space-y-1 pt-4 border-t border-slate-100">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Passwort ändern (optional)</label>
-                    <input type="password" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editPassword" placeholder="Neues Passwort..." />
-                    <p class="text-xs text-slate-400 mt-1">Leer lassen, um das aktuelle Passwort zu behalten.</p>
+                    <input type="password" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editPassword" placeholder="Neues Passwort..." />
+                    <p class="text-xs text-slate-400 mt-1">Leer lassen, um das aktuelle Passwort zu behalten. Mindestens 8 Zeichen. Ein neues Passwort meldet den Benutzer auf allen Geräten ab. Bei der nächsten Anmeldung muss er dann ein eigenes Passwort festlegen.</p>
                 </div>
             </div>
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
@@ -196,6 +201,7 @@
 
     private User? editingUser;
     private string editPassword = "";
+    private const int MinPasswortLaenge = 8;
     private bool editIsActive = true;
     private string currentUserName = "";
 
@@ -224,6 +230,11 @@
             errorMessage = "Benutzername und Passwort sind erforderlich.";
             return;
         }
+        if (password.Length < MinPasswortLaenge)
+        {
+            errorMessage = $"Das Passwort muss mindestens {MinPasswortLaenge} Zeichen lang sein.";
+            return;
+        }
 
         using var context = await DbFactory.CreateDbContextAsync();
         
@@ -236,6 +247,8 @@
 
         var passwordHasher = new PasswordHasher<User>();
         newUser.PasswordHash = passwordHasher.HashPassword(newUser, password);
+        // Start-Passwort kennt der Admin: bei der ersten Anmeldung muss der Benutzer ein eigenes festlegen
+        newUser.MustChangePassword = true;
 
         context.Users.Add(newUser);
         await context.SaveChangesAsync();
@@ -294,12 +307,22 @@
                 return;
             }
 
+            if (!string.IsNullOrWhiteSpace(editPassword) && editPassword.Length < MinPasswortLaenge)
+            {
+                errorMessage = $"Das Passwort muss mindestens {MinPasswortLaenge} Zeichen lang sein.";
+                return;
+            }
+
             dbUser.IsActive = editIsActive;
+            // Speichern durch den Admin hebt eine Sperre nach Fehlversuchen auf
+            dbUser.FailedLoginCount = 0;
+            dbUser.LockedUntil = null;
             
             if (!string.IsNullOrWhiteSpace(editPassword))
             {
                 var passwordHasher = new PasswordHasher<User>();
                 dbUser.PasswordHash = passwordHasher.HashPassword(dbUser, editPassword);
+                dbUser.MustChangePassword = true;
             }
             
             await context.SaveChangesAsync();

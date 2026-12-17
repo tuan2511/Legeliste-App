@@ -5,6 +5,8 @@
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(Roles = "Admin")]
 @inject IDbContextFactory<AppDbContext> DbFactory
+@inject LegelisteApp.Services.ExportService ExportService
+@inject IJSRuntime JS
 @rendermode InteractiveServer
 
 <PageTitle>Stammtdaten: Ställe</PageTitle>
@@ -23,7 +25,7 @@
     {
         <div class="lg:col-span-12 flex h-[50vh] items-center justify-center">
             <div class="flex flex-col items-center gap-3">
-                <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600"></div>
+                <div class="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-marke-600"></div>
                 <p class="text-sm font-medium text-slate-500">Daten werden geladen...</p>
             </div>
         </div>
@@ -43,25 +45,25 @@
                     <div class="space-y-4">
                         <div class="space-y-1">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Stall Name</label>
-                            <InputText @bind-Value="newStall.Name" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" placeholder="z.B. Stall A" />
+                            <InputText @bind-Value="newStall.Name" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" placeholder="z.B. Stall A" />
                             <ValidationMessage For="@(() => newStall.Name)" class="text-xs text-red-500 mt-1" />
                         </div>
                         
                         <div class="space-y-1">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Anfangsbestand Tiere</label>
-                            <InputNumber @bind-Value="newStall.AnfangsbestandTiere" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" />
+                            <InputNumber min="0" @bind-Value="newStall.AnfangsbestandTiere" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" />
                             <ValidationMessage For="@(() => newStall.AnfangsbestandTiere)" class="text-xs text-red-500 mt-1" />
                         </div>
                         
                         <div class="space-y-1">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Einstallungsdatum</label>
-                            <InputDate @bind-Value="newStall.Einstallungsdatum" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" />
+                            <InputDate @bind-Value="newStall.Einstallungsdatum" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" />
                             <ValidationMessage For="@(() => newStall.Einstallungsdatum)" class="text-xs text-red-500 mt-1" />
                         </div>
 
                         <div class="space-y-1">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futter-/Wasser-Zyklus</label>
-                            <select @bind="newStallZyklusTage" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20">
+                            <select @bind="newStallZyklusTage" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20">
                                 <option value="1">Täglich</option>
                                 <option value="3">Alle 3 Tage</option>
                                 <option value="7">Alle 7 Tage</option>
@@ -69,7 +71,16 @@
                             <p class="text-[10px] text-slate-400">Wie oft Futter/Wasser in diesem Stall abgelesen wird.</p>
                         </div>
 
-                        <button type="submit" class="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition-colors">
+                        <div class="space-y-1">
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futter kommt aus</label>
+                            <select @bind="newStall.SiloId" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20">
+                                @foreach (var silo in silos) { <option value="@silo.Id">@silo.Name</option> }
+                                <option value="">Kein Silo (Lieferung direkt an den Stall)</option>
+                            </select>
+                            <p class="text-[10px] text-slate-400">Eine Futterlieferung im Formular wird aus diesem Silo umgebucht.</p>
+                        </div>
+
+                        <button type="submit" class="w-full rounded-lg bg-marke-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-marke-700 transition-colors">
                             Stall speichern
                         </button>
                     </div>
@@ -86,12 +97,13 @@
                 <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">@stalls.Count Ställe</span>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
+                <table class="tabelle-aktionen w-full text-left text-sm">
                     <thead>
                         <tr class="bg-slate-50/80 text-slate-500 border-b border-slate-200 uppercase text-[10px] font-bold tracking-wider">
                             <th class="px-6 py-3">ID</th>
                             <th class="px-6 py-3">Name</th>
-                            <th class="px-6 py-3 text-right">Bestand</th>
+                            <th class="px-6 py-3 text-right">Anfangsbestand</th>
+                            <th class="px-6 py-3 text-right">Aktueller Bestand</th>
                             <th class="px-6 py-3">Einstallung</th>
                             <th class="px-6 py-3">Zyklus</th>
                             <th class="px-6 py-3 text-center">Aktionen</th>
@@ -102,16 +114,33 @@
                         {
                             <tr class="hover:bg-slate-50/50 transition-colors">
                                 <td class="px-6 py-4 font-mono text-slate-400">@stall.Id</td>
-                                <td class="px-6 py-4 font-medium text-slate-900">@stall.Name</td>
+                                <td class="px-6 py-4">
+                                    <div class="font-medium text-slate-900">@stall.Name</div>
+                                    <div class="text-xs text-slate-500">Durchgang: @AktuellerDurchgangName(stall)</div>
+                                </td>
                                 <td class="px-6 py-4 text-right text-slate-600">@stall.AnfangsbestandTiere.ToString("N0")</td>
+                                <td class="px-6 py-4 text-right">
+                                    @if (stall.AusstallungsDatum is DateTime ausDatum)
+                                    {
+                                        <span class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700 border border-amber-200">Ausgestallt am @ausDatum.ToString("dd.MM.yyyy")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="font-medium text-slate-900">@(aktuellerBestand.GetValueOrDefault(stall.Id, stall.AnfangsbestandTiere).ToString("N0"))</span>
+                                    }
+                                </td>
                                 <td class="px-6 py-4 text-slate-600">@stall.Einstallungsdatum.ToShortDateString()</td>
-                                <td class="px-6 py-4 text-slate-600">@(stall.FutterWasserZyklusTage is int t && t > 1 ? $"alle {t} Tage" : "täglich")</td>
+                                <td class="px-6 py-4 text-slate-600">@(stall.FutterWasserZyklusTage is int t && t > 1 ? $"alle {t} Tage" : "täglich")<div class="text-[11px] text-slate-400"><svg class="inline-block h-3.5 w-3.5 align-[-2px]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V8a5 5 0 0110 0v13M5 21h14M7 12h10M7 16h10"/></svg> @(silos.FirstOrDefault(x => x.Id == stall.SiloId)?.Name ?? "kein Silo")</div></td>
                                 <td class="px-6 py-4">
                                     <div class="flex justify-center gap-2">
-                                        <button class="p-1.5 text-slate-400 hover:text-blue-600 transition-colors" @onclick="() => StartEdit(stall)">
+                                        @if (stall.AusstallungsDatum != null)
+                                        {
+                                            <button class="rounded-lg bg-marke-600 px-3 py-2 sm:py-1 text-xs font-medium text-white hover:bg-marke-700 whitespace-nowrap" @onclick="() => StartNeuerDurchgang(stall)">Neuer Durchgang</button>
+                                        }
+                                        <button class="p-1.5 text-slate-400 hover:text-marke-600 transition-colors" title="Bearbeiten" @onclick="() => StartEdit(stall)">
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                         </button>
-                                        <button class="p-1.5 text-slate-400 hover:text-red-600 transition-colors" @onclick="() => AskDelete(stall.Id)">
+                                        <button class="p-1.5 text-slate-400 hover:text-red-600 transition-colors" title="Löschen" @onclick="() => AskDelete(stall.Id)">
                                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                         </button>
                                     </div>
@@ -121,7 +150,59 @@
                         @if (stalls.Count == 0)
                         {
                             <tr>
-                                <td colspan="6" class="px-6 py-10 text-center text-slate-400 italic">Keine Ställe vorhanden.</td>
+                                <td colspan="7" class="px-6 py-10 text-center text-slate-400 italic">Keine Ställe vorhanden.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Archiv abgeschlossener Durchgänge (Notion: "Stallseite") -->
+        <div class="mt-6 rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div class="border-b border-slate-100 bg-slate-50/50 px-6 py-4 flex justify-between items-center">
+                <h3 class="text-base font-semibold text-slate-900">Archiv: frühere Durchgänge</h3>
+                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">@archiv.Count Durchgänge</span>
+            </div>
+            @if (!string.IsNullOrEmpty(archivMessage))
+            {
+                <div class="mx-6 mt-4 rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-700">@archivMessage</div>
+            }
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="bg-slate-50/80 text-slate-500 border-b border-slate-200 uppercase text-[10px] font-bold tracking-wider">
+                            <th class="px-6 py-3">Durchgang</th>
+                            <th class="px-6 py-3">Zeitraum</th>
+                            <th class="px-6 py-3 text-right">Anfangsbestand</th>
+                            <th class="px-6 py-3 text-right">Verluste</th>
+                            <th class="px-6 py-3 text-right">Eier gesamt</th>
+                            <th class="px-6 py-3 text-right">Einträge</th>
+                            <th class="px-6 py-3 text-center">Export</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach (var d in archiv)
+                        {
+                            <tr class="hover:bg-slate-50/50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="font-medium text-slate-900">@d.Name</div>
+                                    <div class="text-xs text-slate-500">@d.StallName</div>
+                                </td>
+                                <td class="px-6 py-4 text-slate-600">@d.Einstallungsdatum.ToString("dd.MM.yyyy") – @(d.AusstallungsDatum?.ToString("dd.MM.yyyy") ?? "?")</td>
+                                <td class="px-6 py-4 text-right text-slate-600">@d.Anfangsbestand.ToString("N0")</td>
+                                <td class="px-6 py-4 text-right text-slate-600">@d.Verluste.ToString("N0") (@(d.Anfangsbestand > 0 ? ((double)d.Verluste / d.Anfangsbestand * 100).ToString("0.#") : "0") %)</td>
+                                <td class="px-6 py-4 text-right text-slate-600">@d.Eier.ToString("N0")</td>
+                                <td class="px-6 py-4 text-right text-slate-600">@d.Eintraege</td>
+                                <td class="px-6 py-4 text-center">
+                                    <button class="rounded-lg border border-slate-200 px-3 py-2 sm:py-1 text-xs font-medium text-slate-700 hover:bg-slate-50" @onclick="() => ExportDurchgang(d.Id, d.Name)">Excel</button>
+                                </td>
+                            </tr>
+                        }
+                        @if (archiv.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="7" class="px-6 py-8 text-center text-slate-400 italic">Noch keine abgeschlossenen Durchgänge. Ein Durchgang kommt ins Archiv, wenn nach dem Ausstallen ein neuer Durchgang gestartet wird.</td>
                             </tr>
                         }
                     </tbody>
@@ -132,39 +213,110 @@
     }
 </div>
 
+@if (neuerDurchgangStall != null)
+{
+    <div class="modal-overlay fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="w-full max-w-lg rounded-xl bg-white shadow-2xl overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-slate-900">Neuer Durchgang: @neuerDurchgangStall.Name</h3>
+                <button @onclick="() => neuerDurchgangStall = null" aria-label="Schließen" class="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="rounded-lg border border-marke-100 bg-marke-50/50 p-3 text-xs text-marke-700">
+                    Der bisherige Durchgang „@AktuellerDurchgangName(neuerDurchgangStall)“ (ausgestallt am @neuerDurchgangStall.AusstallungsDatum?.ToString("dd.MM.yyyy")) kommt mit allen Einträgen ins Archiv.
+                    Einstallungsdatum und Anfangsbestand können danach nicht mehr geändert werden.
+                </p>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Name des Durchgangs</label>
+                    <input class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="ndName" />
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Einstallungsdatum</label>
+                    <input type="date" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="ndEinstallungsdatum" @bind:after="AktualisiereNdName" />
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Anfangsbestand Tiere</label>
+                    <input type="number" min="1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="ndAnfangsbestand" />
+                </div>
+                @if (!string.IsNullOrEmpty(ndMessage))
+                {
+                    <div class="rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-700">@ndMessage</div>
+                }
+            </div>
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
+                <button class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-900" @onclick="() => neuerDurchgangStall = null">Abbrechen</button>
+                <button class="px-4 py-2 text-sm font-medium text-white bg-marke-600 rounded-lg hover:bg-marke-700 shadow-sm transition-colors" @onclick="SaveNeuerDurchgang">Durchgang starten</button>
+            </div>
+        </div>
+    </div>
+}
+
 @if (editingStall != null)
 {
-    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="modal-overlay fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
         <div class="w-full max-w-lg rounded-xl bg-white shadow-2xl overflow-hidden border border-slate-200">
             <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
                 <h3 class="text-lg font-bold text-slate-900">Stall bearbeiten</h3>
-                <button @onclick="() => editingStall = null" class="text-slate-400 hover:text-slate-600">✕</button>
+                <button @onclick="() => editingStall = null" aria-label="Schließen" class="text-slate-400 hover:text-slate-600">✕</button>
             </div>
             <div class="p-6 space-y-4">
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Name</label>
-                    <input class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingStall.Name" />
+                    <input class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingStall.Name" />
                 </div>
                 <div class="space-y-1">
-                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Anfangsbestand</label>
-                    <input type="number" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingStall.AnfangsbestandTiere" />
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Name des Durchgangs</label>
+                    <input class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingStall.DurchgangName" />
                 </div>
-                <div class="space-y-1">
-                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Einstallungsdatum</label>
-                    <input type="date" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingStall.Einstallungsdatum" />
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Anfangsbestand</span>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-sm text-slate-600">@editingStall.AnfangsbestandTiere.ToString("N0")</div>
+                    </div>
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Einstallungsdatum</span>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-sm text-slate-600">@editingStall.Einstallungsdatum.ToString("dd.MM.yyyy")</div>
+                    </div>
                 </div>
+                <p class="text-[11px] text-slate-500">Anfangsbestand und Einstallungsdatum sind fest. Für neue Tiere: ausstallen und „Neuer Durchgang“ starten.</p>
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futter-/Wasser-Zyklus</label>
-                    <select @bind="editingStallZyklusTage" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20">
+                    <select @bind="editingStallZyklusTage" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20">
                         <option value="1">Täglich</option>
                         <option value="3">Alle 3 Tage</option>
                         <option value="7">Alle 7 Tage</option>
                     </select>
                 </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futter kommt aus</label>
+                    <select @bind="editingStall.SiloId" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20">
+                        @foreach (var silo in silos) { <option value="@silo.Id">@silo.Name</option> }
+                        <option value="">Kein Silo (Lieferung direkt an den Stall)</option>
+                    </select>
+                    <p class="text-[11px] text-slate-500">Gilt auch rückwirkend für den Silo-Bestand: Bisherige Lieferungen an diesen Stall werden dann vom neuen Silo abgezogen.</p>
+                </div>
+                <div class="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
+                    <label class="flex items-center gap-2 text-sm font-medium text-slate-800">
+                        <input type="checkbox" class="h-4 w-4 rounded border-slate-300" checked="@editIstAusgestallt" @onchange="OnAusgestalltChanged" />
+                        Gesamtbestand ausgestallt
+                    </label>
+                    @if (editIstAusgestallt)
+                    {
+                        <div class="space-y-1">
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Ausstallungsdatum</label>
+                            <input type="date" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" @bind="editingStall.AusstallungsDatum" />
+                        </div>
+                        <p class="text-xs text-slate-600">Ab diesem Tag zählt der Stall mit 0 Tieren und kann im Formular nicht mehr gewählt werden. Ausgestallte Tiere zählen nicht als Verluste.</p>
+                    }
+                </div>
+                @if (!string.IsNullOrEmpty(editStallMessage))
+                {
+                    <div class="rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-700">@editStallMessage</div>
+                }
             </div>
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
                 <button class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-900" @onclick="() => editingStall = null">Abbrechen</button>
-                <button class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-sm transition-colors" @onclick="SaveEdit">Speichern</button>
+                <button class="px-4 py-2 text-sm font-medium text-white bg-marke-600 rounded-lg hover:bg-marke-700 shadow-sm transition-colors" @onclick="SaveEdit">Speichern</button>
             </div>
         </div>
     </div>
@@ -172,7 +324,7 @@
 
 @if (showDeleteConfirm)
 {
-    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="modal-overlay fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
         <div class="w-full max-w-sm rounded-xl bg-white shadow-2xl p-6 text-center border border-slate-200">
             <h3 class="text-lg font-bold text-slate-900 mb-2">Stall löschen?</h3>
             <p class="text-sm text-slate-500 mb-6">Möchten Sie diesen Stall wirklich permanent löschen? Alle zugehörigen Einträge gehen verloren.</p>
@@ -186,11 +338,25 @@
 
 @code {
     private List<Stall> stalls = new();
+    private List<Silo> silos = new();
     private Stall newStall = new() { Name = "", Einstallungsdatum = DateTime.Today };
     private int newStallZyklusTage = 1;
 
     private Stall? editingStall = null;
     private int editingStallZyklusTage = 1;
+    private string editStallMessage = "";
+    private bool editIstAusgestallt = false;
+    private Dictionary<int, int> aktuellerBestand = new();
+
+    // Durchgänge (Notion: "Stallseite")
+    private record ArchivZeile(int Id, string Name, string StallName, DateTime Einstallungsdatum, DateTime? AusstallungsDatum, int Anfangsbestand, int Verluste, int Eier, int Eintraege);
+    private List<ArchivZeile> archiv = new();
+    private string archivMessage = "";
+    private Stall? neuerDurchgangStall;
+    private string ndName = "";
+    private DateTime ndEinstallungsdatum = DateTime.Today;
+    private int ndAnfangsbestand;
+    private string ndMessage = "";
     private bool showDeleteConfirm = false;
     private int deleteStallId = 0;
     private bool isLoading = true;
@@ -206,6 +372,150 @@
     {
         using var context = await DbFactory.CreateDbContextAsync();
         stalls = await context.Stalls.OrderBy(s => s.Name).ToListAsync();
+        silos = await context.Silos.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
+        if (newStall.Id == 0 && newStall.SiloId == null && string.IsNullOrEmpty(newStall.Name))
+            newStall.SiloId = silos.FirstOrDefault()?.Id; // Standard: erstes Silo (Zentralsilo)
+
+        // Aktueller Bestand = Anfangsbestand - (Verluste - Zugänge) aus freigegebenen Einträgen, wie im Dashboard
+        var changes = await context.DailyEntries
+            .Where(e => e.Status == EntryStatus.Freigegeben && e.DurchgangId == null)
+            .GroupBy(e => e.StallId)
+            .Select(g => new { StallId = g.Key, Net = g.Sum(e => (e.Verluste ?? 0) - (e.ZugaengeTiere ?? 0)) })
+            .ToListAsync();
+        aktuellerBestand = stalls.ToDictionary(
+            s => s.Id,
+            s => s.AnfangsbestandTiere - (changes.FirstOrDefault(c => c.StallId == s.Id)?.Net ?? 0));
+
+        var summen = await context.DailyEntries
+            .Where(e => e.DurchgangId != null && e.Status == EntryStatus.Freigegeben)
+            .GroupBy(e => e.DurchgangId!.Value)
+            .Select(g => new
+            {
+                Id = g.Key,
+                Verluste = g.Where(e => !e.IstAusgestallt).Sum(e => e.Verluste ?? 0),
+                Eier = g.Sum(e => (e.Eier1Wahl ?? 0) + (e.Eier2Wahl ?? 0)),
+                Anzahl = g.Count()
+            })
+            .ToListAsync();
+        archiv = (await context.StallDurchgaenge.Include(d => d.Stall).OrderByDescending(d => d.AusstallungsDatum).ToListAsync())
+            .Select(d =>
+            {
+                var sum = summen.FirstOrDefault(x => x.Id == d.Id);
+                return new ArchivZeile(d.Id, d.Name, d.Stall?.Name ?? "", d.Einstallungsdatum, d.AusstallungsDatum,
+                    d.AnfangsbestandTiere, sum?.Verluste ?? 0, sum?.Eier ?? 0, sum?.Anzahl ?? 0);
+            })
+            .ToList();
+    }
+
+    private static string AutoDurchgangName(string stallName, DateTime einstallung, int nummerImJahr) =>
+        $"{stallName} – {einstallung:yyyy}/{nummerImJahr}";
+
+    private static string AktuellerDurchgangName(Stall stall) =>
+        string.IsNullOrWhiteSpace(stall.DurchgangName) ? AutoDurchgangName(stall.Name, stall.Einstallungsdatum, 1) : stall.DurchgangName;
+
+    private void StartNeuerDurchgang(Stall stall)
+    {
+        neuerDurchgangStall = stall;
+        ndEinstallungsdatum = DateTime.Today;
+        ndAnfangsbestand = stall.AnfangsbestandTiere;
+        ndMessage = "";
+        AktualisiereNdName();
+    }
+
+    private void AktualisiereNdName()
+    {
+        if (neuerDurchgangStall == null) return;
+        var jahr = ndEinstallungsdatum.Year;
+        var nummer = archiv.Count(a => a.StallName == neuerDurchgangStall.Name && a.Einstallungsdatum.Year == jahr)
+                     + (neuerDurchgangStall.Einstallungsdatum.Year == jahr ? 1 : 0) + 1;
+        ndName = AutoDurchgangName(neuerDurchgangStall.Name, ndEinstallungsdatum, nummer);
+    }
+
+    private async Task SaveNeuerDurchgang()
+    {
+        if (neuerDurchgangStall == null) return;
+        ndMessage = "";
+        if (string.IsNullOrWhiteSpace(ndName)) { ndMessage = "Bitte einen Namen eingeben."; return; }
+        if (ndAnfangsbestand <= 0) { ndMessage = "Der Anfangsbestand muss größer als 0 sein."; return; }
+        if (neuerDurchgangStall.AusstallungsDatum is not DateTime aus) { ndMessage = "Der Stall muss zuerst ausgestallt werden."; return; }
+        if (ndEinstallungsdatum.Date <= aus.Date) { ndMessage = $"Das Einstallungsdatum muss nach dem Ausstallungsdatum ({aus:dd.MM.yyyy}) liegen."; return; }
+
+        using var context = await DbFactory.CreateDbContextAsync();
+        var stallId = neuerDurchgangStall.Id;
+        var name = ndName.Trim();
+        var einstallung = ndEinstallungsdatum.Date;
+        var bestand = ndAnfangsbestand;
+
+        // Ausführungsstrategie nötig, weil die DB-Verbindung bei kurzen Aussetzern automatisch wiederholt (Azure SQL)
+        var strategie = context.Database.CreateExecutionStrategy();
+        var gefunden = await strategie.ExecuteAsync(async () =>
+        {
+        context.ChangeTracker.Clear();
+        await using var tx = await context.Database.BeginTransactionAsync();
+        var dbStall = await context.Stalls.FindAsync(stallId);
+        if (dbStall == null) return false;
+
+        var alt = new StallDurchgang
+        {
+            StallId = dbStall.Id,
+            Name = AktuellerDurchgangName(dbStall),
+            Einstallungsdatum = dbStall.Einstallungsdatum,
+            AusstallungsDatum = dbStall.AusstallungsDatum,
+            AnfangsbestandTiere = dbStall.AnfangsbestandTiere,
+            ArchiviertAm = DateTime.Now
+        };
+        context.StallDurchgaenge.Add(alt);
+        await context.SaveChangesAsync();
+
+        // Alle Einträge des laufenden Durchgangs dem archivierten Durchgang zuordnen
+        await context.DailyEntries
+            .Where(e => e.StallId == dbStall.Id && e.DurchgangId == null)
+            .ExecuteUpdateAsync(u => u.SetProperty(e => e.DurchgangId, alt.Id));
+
+        dbStall.DurchgangName = name;
+        dbStall.Einstallungsdatum = einstallung;
+        dbStall.AnfangsbestandTiere = bestand;
+        dbStall.AusstallungsDatum = null;
+        await context.SaveChangesAsync();
+        await tx.CommitAsync();
+        return true;
+        });
+
+        neuerDurchgangStall = null;
+        if (!gefunden) return;
+        await LoadStallsAsync();
+    }
+
+    private async Task ExportDurchgang(int durchgangId, string name)
+    {
+        archivMessage = "";
+        try
+        {
+            using var context = await DbFactory.CreateDbContextAsync();
+            var entries = await context.DailyEntries
+                .Include(e => e.Stall)
+                .Where(e => e.DurchgangId == durchgangId && e.Status == EntryStatus.Freigegeben)
+                .OrderBy(e => e.Date)
+                .ToListAsync();
+            if (entries.Count == 0) { archivMessage = "Dieser Durchgang hat keine freigegebenen Einträge."; return; }
+
+            var excel = await ExportService.GenerateExcelAsync(entries);
+            using var stream = new MemoryStream(excel);
+            using var streamRef = new DotNetStreamReference(stream);
+            var dateiName = string.Concat($"Legeliste_{name}.xlsx".Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+            await JS.InvokeVoidAsync("downloadFileFromStream", dateiName, streamRef);
+        }
+        catch (Exception ex)
+        {
+            archivMessage = $"Fehler beim Export: {ex.Message}";
+        }
+    }
+
+    private void OnAusgestalltChanged(ChangeEventArgs e)
+    {
+        editIstAusgestallt = e.Value is bool b && b;
+        if (editingStall == null) return;
+        editingStall.AusstallungsDatum = editIstAusgestallt ? (editingStall.AusstallungsDatum ?? DateTime.Today) : null;
     }
 
     private async Task SaveStall()
@@ -213,6 +523,7 @@
         if (string.IsNullOrWhiteSpace(newStall.Name)) return;
 
         newStall.FutterWasserZyklusTage = newStallZyklusTage > 1 ? newStallZyklusTage : null;
+        newStall.DurchgangName = AutoDurchgangName(newStall.Name.Trim(), newStall.Einstallungsdatum, 1);
 
         using var context = await DbFactory.CreateDbContextAsync();
         context.Stalls.Add(newStall);
@@ -231,22 +542,41 @@
             Name = stall.Name,
             AnfangsbestandTiere = stall.AnfangsbestandTiere,
             Einstallungsdatum = stall.Einstallungsdatum,
-            FutterWasserZyklusTage = stall.FutterWasserZyklusTage
+            FutterWasserZyklusTage = stall.FutterWasserZyklusTage,
+            AusstallungsDatum = stall.AusstallungsDatum,
+            DurchgangName = AktuellerDurchgangName(stall),
+            SiloId = stall.SiloId
         };
+        editIstAusgestallt = stall.AusstallungsDatum != null;
         editingStallZyklusTage = stall.FutterWasserZyklusTage ?? 1;
+        editStallMessage = "";
     }
 
     private async Task SaveEdit()
     {
         if (editingStall == null) return;
+
+        if (editingStall.AnfangsbestandTiere < 0)
+        {
+            editStallMessage = "Der Anfangsbestand darf nicht negativ sein.";
+            return;
+        }
+
+        if (editingStall.AusstallungsDatum is DateTime aus && aus.Date < editingStall.Einstallungsdatum.Date)
+        {
+            editStallMessage = "Das Ausstallungsdatum darf nicht vor dem Einstallungsdatum liegen.";
+            return;
+        }
+
         using var context = await DbFactory.CreateDbContextAsync();
         var dbStall = await context.Stalls.FindAsync(editingStall.Id);
         if (dbStall != null)
         {
             dbStall.Name = editingStall.Name;
-            dbStall.AnfangsbestandTiere = editingStall.AnfangsbestandTiere;
-            dbStall.Einstallungsdatum = editingStall.Einstallungsdatum;
+            dbStall.DurchgangName = string.IsNullOrWhiteSpace(editingStall.DurchgangName) ? null : editingStall.DurchgangName.Trim();
             dbStall.FutterWasserZyklusTage = editingStallZyklusTage > 1 ? editingStallZyklusTage : null;
+            dbStall.SiloId = editingStall.SiloId;
+            dbStall.AusstallungsDatum = editIstAusgestallt ? editingStall.AusstallungsDatum?.Date : null;
             await context.SaveChangesAsync();
         }
         editingStall = null;

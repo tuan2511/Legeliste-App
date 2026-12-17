@@ -78,6 +78,9 @@ namespace LegelisteApp.Migrations
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("DurchgangId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("Eier1Wahl")
                         .HasColumnType("int");
 
@@ -124,6 +127,9 @@ namespace LegelisteApp.Migrations
                     b.Property<string>("LichtVon")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("OfflineId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int>("StallId")
                         .HasColumnType("int");
 
@@ -144,6 +150,8 @@ namespace LegelisteApp.Migrations
                     b.HasIndex("ApprovedById");
 
                     b.HasIndex("CreatorId");
+
+                    b.HasIndex("DurchgangId");
 
                     b.HasIndex("StallId", "Date")
                         .IsUnique();
@@ -169,14 +177,82 @@ namespace LegelisteApp.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<int?>("SiloId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("StallId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("SiloId");
+
                     b.HasIndex("StallId");
 
                     b.ToTable("FeedDeliveries");
+                });
+
+            modelBuilder.Entity("LegelisteApp.Data.Models.OfflineKonflikt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreatorId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DatenJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("EmpfangenAm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ErfasstAm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Erledigt")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("OfflineId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("StallId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatorId");
+
+                    b.HasIndex("OfflineId")
+                        .IsUnique();
+
+                    b.HasIndex("StallId");
+
+                    b.ToTable("OfflineKonflikte");
+                });
+
+            modelBuilder.Entity("LegelisteApp.Data.Models.Silo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Silos");
                 });
 
             modelBuilder.Entity("LegelisteApp.Data.Models.Stall", b =>
@@ -190,6 +266,13 @@ namespace LegelisteApp.Migrations
                     b.Property<int>("AnfangsbestandTiere")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("AusstallungsDatum")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DurchgangName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<DateTime>("Einstallungsdatum")
                         .HasColumnType("datetime2");
 
@@ -201,9 +284,49 @@ namespace LegelisteApp.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int?>("SiloId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
+                    b.HasIndex("SiloId");
+
                     b.ToTable("Stalls");
+                });
+
+            modelBuilder.Entity("LegelisteApp.Data.Models.StallDurchgang", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AnfangsbestandTiere")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ArchiviertAm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("AusstallungsDatum")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Einstallungsdatum")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("StallId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StallId");
+
+                    b.ToTable("StallDurchgaenge");
                 });
 
             modelBuilder.Entity("LegelisteApp.Data.Models.User", b =>
@@ -214,8 +337,14 @@ namespace LegelisteApp.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("FailedLoginCount")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LockedUntil")
+                        .HasColumnType("datetime2");
 
                     b.Property<bool>("MustChangePassword")
                         .HasColumnType("bit");
@@ -249,6 +378,11 @@ namespace LegelisteApp.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("LegelisteApp.Data.Models.StallDurchgang", "Durchgang")
+                        .WithMany("DailyEntries")
+                        .HasForeignKey("DurchgangId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("LegelisteApp.Data.Models.Stall", "Stall")
                         .WithMany("DailyEntries")
                         .HasForeignKey("StallId")
@@ -259,19 +393,80 @@ namespace LegelisteApp.Migrations
 
                     b.Navigation("Creator");
 
+                    b.Navigation("Durchgang");
+
                     b.Navigation("Stall");
                 });
 
             modelBuilder.Entity("LegelisteApp.Data.Models.FeedDelivery", b =>
                 {
+                    b.HasOne("LegelisteApp.Data.Models.Silo", "Silo")
+                        .WithMany()
+                        .HasForeignKey("SiloId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("LegelisteApp.Data.Models.Stall", "Stall")
                         .WithMany()
                         .HasForeignKey("StallId");
+
+                    b.Navigation("Silo");
+
+                    b.Navigation("Stall");
+                });
+
+            modelBuilder.Entity("LegelisteApp.Data.Models.OfflineKonflikt", b =>
+                {
+                    b.HasOne("LegelisteApp.Data.Models.User", "Creator")
+                        .WithMany()
+                        .HasForeignKey("CreatorId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("LegelisteApp.Data.Models.Stall", "Stall")
+                        .WithMany()
+                        .HasForeignKey("StallId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Creator");
 
                     b.Navigation("Stall");
                 });
 
             modelBuilder.Entity("LegelisteApp.Data.Models.Stall", b =>
+                {
+                    b.HasOne("LegelisteApp.Data.Models.Silo", "Silo")
+                        .WithMany("Staelle")
+                        .HasForeignKey("SiloId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Silo");
+                });
+
+            modelBuilder.Entity("LegelisteApp.Data.Models.StallDurchgang", b =>
+                {
+                    b.HasOne("LegelisteApp.Data.Models.Stall", "Stall")
+                        .WithMany("Durchgaenge")
+                        .HasForeignKey("StallId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Stall");
+                });
+
+            modelBuilder.Entity("LegelisteApp.Data.Models.Silo", b =>
+                {
+                    b.Navigation("Staelle");
+                });
+
+            modelBuilder.Entity("LegelisteApp.Data.Models.Stall", b =>
+                {
+                    b.Navigation("DailyEntries");
+
+                    b.Navigation("Durchgaenge");
+                });
+
+            modelBuilder.Entity("LegelisteApp.Data.Models.StallDurchgang", b =>
                 {
                     b.Navigation("DailyEntries");
                 });

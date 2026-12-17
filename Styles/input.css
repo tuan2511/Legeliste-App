@@ -1,19 +1,36 @@
 @import "tailwindcss";
+@import "./dark.css";
+@import "./fonts.css";
 
 @source "../Components/**/*.razor";
 @source "../wwwroot/**/*.js";
+@source "../wwwroot/offline/*.html";
 
 /* ── Custom Theme (ersetzt die alte tailwind.config) ── */
 @theme {
     --font-sans: 'Inter', system-ui, sans-serif;
 
+    /* Markenfarbe: Olivgrün aus dem Logo (#97A268). 600 = Knöpfe (weiße Schrift 5,2:1),
+       700 = Hover, 50/100 = zarte Flächen. */
+    --color-marke-50: #f6f7ee;
+    --color-marke-100: #eceedb;
+    --color-marke-200: #d9ddb9;
+    --color-marke-300: #bfc68f;
+    --color-marke-400: #a7b16d;
+    --color-marke-500: #8a9550;
+    --color-marke-600: #677239;
+    --color-marke-700: #525b2d;
+    --color-marke-800: #434a27;
+    --color-marke-900: #393f23;
+    --color-marke-950: #1d2010;
+
     --color-border: hsl(220 13% 91%);
     --color-input: hsl(220 13% 91%);
-    --color-ring: hsl(222 47% 51%);
+    --color-ring: #8a9550;
     --color-background: hsl(210 20% 98%);
     --color-foreground: hsl(224 71% 4%);
 
-    --color-primary: hsl(222 47% 51%);
+    --color-primary: #677239;
     --color-primary-foreground: hsl(210 20% 98%);
 
     --color-secondary: hsl(220 14% 96%);
@@ -65,12 +82,12 @@
 
 /* Active NavLink Styles */
 .active {
-    background-color: rgb(241 245 249) !important;
-    color: rgb(15 23 42) !important;
+    background-color: var(--color-slate-100) !important;
+    color: var(--color-slate-900) !important;
 }
 
 .active svg {
-    color: rgb(71 85 105) !important;
+    color: var(--color-slate-600) !important;
 }
 
 /* Responsive table scrolling */
@@ -100,4 +117,70 @@
 /* Smooth sidebar transition */
 #sidebar {
     will-change: transform;
+}
+/* Dialoge auf dem Handy: ist der Inhalt höher als der sichtbare Bereich, wird er
+   bei "items-center" oben abgeschnitten und ist nicht erreichbar. Stattdessen
+   scrollt der Hintergrund, und der Dialog wird per margin:auto nur dann mittig
+   gesetzt, wenn genug Platz ist. */
+.modal-overlay {
+    overflow-y: auto;
+}
+.modal-overlay > * {
+    margin-block: auto;
+}
+
+/* Handy: Grid-Spalten dürfen schmaler werden als ihr Inhalt. Ohne das drückt eine breite Tabelle
+   die ganze Spalte (samt Formular daneben) über den Bildschirmrand, statt in ihrem
+   overflow-x-auto-Rahmen zu scrollen. In @layer base, damit min-w-*-Klassen weiter gewinnen. */
+@layer base {
+    .grid > * {
+        min-width: 0;
+    }
+}
+
+/* Handy/Tablet (Finger statt Maus): Symbol-Knöpfe (Bearbeiten, Löschen, Freigeben, Schließen …)
+   bekommen mindestens 40×40 px Tippfläche, Kontrollkästchen werden größer. Optik bleibt gleich,
+   nur die klickbare Fläche wächst. */
+@media (pointer: coarse) {
+    button[title]:not(.w-full), a[title]:not(.w-full), button[aria-label]:not(.w-full) {
+        min-width: 40px;
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    input[type="checkbox"], input[type="radio"] {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+}
+
+/* Handy: Tabellen mit Aktions-Spalte (Bearbeiten, Freigeben, Löschen …) scrollen quer.
+   Die letzte Spalte bleibt dabei rechts stehen, damit die Knöpfe ohne Querscrollen erreichbar sind. */
+.tabelle-aktionen { --tabelle-bg: #fff; }
+html.dark .tabelle-aktionen { --tabelle-bg: var(--dk-card); }
+@media (max-width: 1023px) {
+    .tabelle-aktionen th:last-child,
+    .tabelle-aktionen td:last-child {
+        position: sticky;
+        right: 0;
+        z-index: 1;
+        background-color: var(--tabelle-bg);
+        box-shadow: -8px 0 8px -8px rgb(0 0 0 / 0.25);
+    }
+}
+
+/* Handy: Eingabefelder mindestens 16px Schrift. Kleinere Schrift lässt iPhones beim Antippen
+   automatisch hineinzoomen, danach steht die Seite schief und man muss zurückzoomen. */
+@media (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+        font-size: max(16px, 1em);
+    }
+}
+
+/* Kopfzeile der festen Aktions-Spalte: gleicher Hintergrund wie der Rest der Kopfzeile. */
+@media (max-width: 1023px) {
+    .tabelle-aktionen thead th:last-child {
+        background-color: var(--tabelle-kopf-bg, color-mix(in oklab, var(--color-slate-50) 80%, var(--tabelle-bg)));
+    }
 }

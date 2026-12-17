@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="de" class="bg-slate-50">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#677239" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="LegelisteApp" />
+    <title>LegelisteApp – Offline-Formular</title>
+    <link rel="manifest" href="/offline/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <link rel="stylesheet" href="/css/tailwind.css" />
+    <script src="/js/theme.js"></script>
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900">
+    <header class="sticky top-0 z-10 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur">
+        <div class="mx-auto flex max-w-xl items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <img src="/favicon.png" alt="" class="h-8 w-8 rounded-lg" />
+                <div>
+                    <div class="text-sm font-bold leading-tight">LegelisteApp</div>
+                    <div class="text-xs text-slate-500" id="benutzer">Offline-Formular</div>
+                </div>
+            </div>
+            <span id="netz" class="rounded-full px-3 py-1 text-xs font-semibold"></span>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-xl space-y-4 p-4 pb-24">
+        <!-- Hinweise -->
+        <div id="meldung" class="hidden rounded-xl border p-4 text-sm"></div>
+
+        <!-- Warteschlange -->
+        <section id="warteschlange" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-4">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-sm font-semibold text-amber-900"><span id="anzahlWartend">0</span> noch nicht gesendet</div>
+                    <div class="text-xs text-amber-800">Werden automatisch gesendet, sobald Netz da ist.</div>
+                </div>
+                <button type="button" id="jetztSenden" class="rounded-lg bg-amber-600 px-3 py-2 text-sm font-medium text-white">Jetzt senden</button>
+            </div>
+            <ul id="listeWartend" class="mt-3 space-y-1 text-xs text-amber-900"></ul>
+        </section>
+
+        <!-- Keine Stammdaten -->
+        <section id="keineDaten" class="hidden rounded-xl border border-slate-200 bg-white p-6 text-center">
+            <p class="text-sm text-slate-600">Das Formular braucht einmal Netz, um die Ställe zu laden. Bitte mit Netz öffnen und anmelden.</p>
+            <a href="/login" class="mt-4 inline-block rounded-lg bg-marke-600 px-4 py-2 text-sm font-medium text-white">Zur Anmeldung</a>
+        </section>
+
+        <form id="formular" class="hidden space-y-4" novalidate>
+            <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h2 class="text-base font-semibold">Stall und Tag</h2>
+                <div class="space-y-1">
+                    <label for="datum" class="block text-sm font-medium text-slate-700">Datum</label>
+                    <input id="datum" type="date" required class="block w-full rounded-lg border border-slate-200 px-4 py-3 text-base" />
+                </div>
+                <div class="space-y-1">
+                    <label for="stall" class="block text-sm font-medium text-slate-700">Stall</label>
+                    <select id="stall" required class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base"></select>
+                </div>
+            </section>
+
+            <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h2 class="text-base font-semibold">Tiere und Eier</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label for="verluste" class="block text-sm font-medium text-slate-700">Verluste <span class="text-red-500">*</span></label>
+                        <input id="verluste" type="number" min="0" inputmode="numeric" required class="block w-full rounded-lg border border-slate-200 px-4 py-3 text-base" placeholder="0" />
+                    </div>
+                    <div class="space-y-1">
+                        <label for="zugaenge" class="block text-sm font-medium text-slate-700">Zugänge</label>
+                        <input id="zugaenge" type="number" min="0" inputmode="numeric" class="block w-full rounded-lg border border-slate-200 px-4 py-3 text-base" placeholder="0" />
+                    </div>
+                    <div class="space-y-1">
+                        <label for="eier1" class="block text-sm font-medium text-slate-700">Eier 1e Wahl <span class="text-red-500">*</span></label>
+                        <input id="eier1" type="number" min="0" inputmode="numeric" required class="block w-full rounded-lg border border-slate-200 px-4 py-3 text-base" placeholder="0" />
+                    </div>
+                    <div class="space-y-1">
+                        <label for="eier2" class="block text-sm font-medium text-slate-700">Eier 2e Wahl</label>
+                        <input id="eier2" type="number" min="0" inputmode="numeric" class="block w-full rounded-lg border border-slate-200 px-4 py-3 text-base" placeholder="0" />
+                    </div>
+                </div>
+            </section>
+
+            <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h2 class="text-base font-semibold">Futter und Wasser</h2>
+                <p id="zyklusHinweis" class="hidden rounded-lg border border-marke-100 bg-marke-50/50 p-3 text-xs text-marke-700"></p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label for="futter" class="block text-sm font-medium text-slate-700">Futter (kg) <span class="text-red-500">*</span></label>
+                        <input id="futter" type="number" min="0" step="0.01" inputmode="decimal" required class="block w-full rounded-lg border border-slate-200 px-4 py-3 text-base" placeholder="0" />
+                    </div>
+                    <div class="space-y-1">
+                        <label for="wasser" class="block text-sm font-medium text-slate-700">Wasser (Liter) <span class="text-red-500">*</span></label>
+                        <input id="wasser" type="number" min="0" step="0.01" inputmode="decimal" required class="block w-full rounded-lg border border-slate-200 px-4 py-3 text-base" placeholder="0" />
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <span class="block text-sm font-medium text-slate-700" title="Futter, das aus dem Silo in den Futterbehälter dieses Stalls gefüllt wurde.">Wurde Futter an den Stall geliefert? ⓘ</span>
+                    <div class="flex gap-6 text-sm">
+                        <label class="flex items-center gap-2"><input type="radio" name="geliefert" value="ja" /> Ja</label>
+                        <label class="flex items-center gap-2"><input type="radio" name="geliefert" value="nein" checked /> Nein</label>
+                    </div>
+                    <input id="lieferung" type="number" min="0" step="0.01" inputmode="decimal" class="hidden block w-full rounded-lg border border-slate-200 px-4 py-3 text-base" placeholder="Gelieferte Menge in kg" />
+                </div>
+            </section>
+
+            <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h2 class="text-base font-semibold">Licht und Zeiten</h2>
+                <div id="lichtFrage" class="hidden space-y-2">
+                    <p class="text-sm text-slate-700">Bisherige Lichtzeit: <strong id="lichtBisher"></strong>. Bleibt sie gleich?</p>
+                    <div class="flex gap-6 text-sm">
+                        <label class="flex items-center gap-2"><input type="radio" name="lichtGleich" value="ja" checked /> Ja</label>
+                        <label class="flex items-center gap-2"><input type="radio" name="lichtGleich" value="nein" /> Nein, ändern</label>
+                    </div>
+                </div>
+                <div id="lichtFelder" class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label for="lichtVon" class="block text-sm font-medium text-slate-700">Licht an</label>
+                        <input id="lichtVon" type="time" class="block w-full rounded-lg border border-slate-200 px-4 py-3 text-base" />
+                    </div>
+                    <div class="space-y-1">
+                        <label for="lichtBis" class="block text-sm font-medium text-slate-700">Licht aus</label>
+                        <input id="lichtBis" type="time" class="block w-full rounded-lg border border-slate-200 px-4 py-3 text-base" />
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <span class="block text-sm font-medium text-slate-700">Kontrollzeiten</span>
+                    <div id="kontrollzeiten" class="space-y-2"></div>
+                    <button type="button" id="plusKontrolle" class="py-2 text-sm font-medium text-marke-600">+ Kontrollzeit</button>
+                </div>
+
+                <div class="space-y-2">
+                    <span class="block text-sm font-medium text-slate-700">Auslaufzeiten</span>
+                    <div id="auslaufzeiten" class="space-y-2"></div>
+                    <button type="button" id="plusAuslauf" class="py-2 text-sm font-medium text-marke-600">+ Auslaufzeit</button>
+                </div>
+            </section>
+
+            <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h2 class="text-base font-semibold">Weitere Angaben</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label for="eigewicht" class="block text-sm font-medium text-slate-700">Eigewicht (g)</label>
+                        <input id="eigewicht" type="number" min="0" step="0.1" inputmode="decimal" class="block w-full rounded-lg border border-slate-200 px-4 py-3 text-base" />
+                    </div>
+                    <div class="space-y-1">
+                        <label for="koerpergewicht" class="block text-sm font-medium text-slate-700">Körpergewicht (kg)</label>
+                        <input id="koerpergewicht" type="number" min="0" step="0.01" inputmode="decimal" class="block w-full rounded-lg border border-slate-200 px-4 py-3 text-base" />
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label for="bemerkungen" class="block text-sm font-medium text-slate-700">Bemerkungen</label>
+                    <textarea id="bemerkungen" rows="3" maxlength="500" class="block w-full rounded-lg border border-slate-200 px-4 py-3 text-base"></textarea>
+                </div>
+            </section>
+
+            <button type="submit" class="w-full rounded-xl bg-marke-600 px-4 py-4 text-base font-semibold text-white shadow-sm active:bg-marke-700">Speichern</button>
+            <p class="text-center text-xs text-slate-500">Ohne Netz bleibt der Eintrag im Handy gespeichert und wird später gesendet.</p>
+        </form>
+
+        <p class="text-center text-xs text-slate-400">Stammdaten geladen: <span id="geladenAm">–</span> · <a href="/" class="underline">Zur vollen App</a></p>
+    </main>
+
+    <script src="/offline/offline.js"></script>
+</body>
+</html>

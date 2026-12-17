@@ -1,0 +1,90 @@
+@page "/passwort-aendern"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@using System.Security.Claims
+@using LegelisteApp.Services
+@inject AuthService AuthService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Passwort ändern - LegelisteApp</PageTitle>
+
+<div class="mx-auto max-w-md p-4 md:p-8">
+    <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div class="border-b border-slate-100 px-6 py-4">
+            <h1 class="text-lg font-semibold text-slate-900">Passwort ändern</h1>
+            @if (MussAendern)
+            {
+                <p class="mt-1 text-sm text-amber-700">Bitte lege ein eigenes Passwort fest. Das vom Admin vergebene Passwort gilt nur für die erste Anmeldung.</p>
+            }
+            else
+            {
+                <p class="mt-1 text-sm text-slate-500">Andere Geräte, auf denen du angemeldet bist, werden danach abgemeldet.</p>
+            }
+        </div>
+        <div class="p-6">
+            @if (!string.IsNullOrEmpty(Fehler))
+            {
+                <p class="mb-4 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">@Fehler</p>
+            }
+            @if (Erfolg)
+            {
+                <p class="mb-4 rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">Passwort geändert.</p>
+            }
+            <EditForm Model="Eingabe" OnSubmit="Speichern" FormName="PasswortForm" method="post">
+                <div class="space-y-4">
+                    <div class="space-y-1">
+                        <label for="aktuell" class="text-xs font-bold text-slate-500 uppercase tracking-wider">Aktuelles Passwort</label>
+                        <InputText id="aktuell" type="password" autocomplete="current-password" @bind-Value="Eingabe.Aktuell" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" />
+                    </div>
+                    <div class="space-y-1">
+                        <label for="neu" class="text-xs font-bold text-slate-500 uppercase tracking-wider">Neues Passwort</label>
+                        <InputText id="neu" type="password" autocomplete="new-password" @bind-Value="Eingabe.Neu" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" />
+                        <p class="text-xs text-slate-400">Mindestens @AuthService.MinPasswortLaenge Zeichen.</p>
+                    </div>
+                    <div class="space-y-1">
+                        <label for="wiederholung" class="text-xs font-bold text-slate-500 uppercase tracking-wider">Neues Passwort wiederholen</label>
+                        <InputText id="wiederholung" type="password" autocomplete="new-password" @bind-Value="Eingabe.Wiederholung" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-marke-500/20" />
+                    </div>
+                    <button type="submit" class="w-full rounded-lg bg-marke-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-marke-700 min-h-[44px]">Passwort speichern</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    public HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromForm]
+    public PasswortEingabe Eingabe { get; set; } = new();
+
+    private string? Fehler;
+    private bool Erfolg;
+    private bool MussAendern => HttpContext?.User.HasClaim(c => c.Type == AuthService.PasswortWechselClaim) == true;
+
+    private async Task Speichern()
+    {
+        var idText = HttpContext?.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!int.TryParse(idText, out var id)) { Fehler = "Nicht angemeldet."; return; }
+
+        var warPflicht = MussAendern;
+        Fehler = await AuthService.PasswortAendernAsync(id, Eingabe.Aktuell, Eingabe.Neu, Eingabe.Wiederholung);
+        Eingabe = new();
+        if (Fehler != null) return;
+
+        if (warPflicht)
+        {
+            // Erstes eigenes Passwort gesetzt: weiter zur normalen Startseite
+            NavigationManager.NavigateTo(HttpContext!.User.IsInRole("Admin") ? "/admin" : "/datenerfassung");
+            return;
+        }
+        Erfolg = true;
+    }
+
+    public class PasswortEingabe
+    {
+        public string Aktuell { get; set; } = "";
+        public string Neu { get; set; } = "";
+        public string Wiederholung { get; set; } = "";
+    }
+}

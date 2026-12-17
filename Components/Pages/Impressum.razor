@@ -1,0 +1,44 @@
+@page "/impressum"
+@inject IConfiguration Config
+
+<PageTitle>Impressum - LegelisteApp</PageTitle>
+
+@* Angaben kommen aus der Konfiguration (Abschnitt "Betrieb"), damit sie ohne Code-Änderung
+   gepflegt werden können, z. B. bei MonsterASP/Azure als Umgebungsvariable Betrieb__Name. *@
+<div class="mx-auto max-w-2xl p-4 md:p-8">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm space-y-6 text-sm text-slate-700">
+        <h1 class="text-xl font-bold text-slate-900">Impressum</h1>
+
+        <section class="space-y-1">
+            <h2 class="font-semibold text-slate-900">Angaben gemäß § 5 DDG</h2>
+            <p>@Wert("Name")</p>
+            <p class="whitespace-pre-line">@Wert("Anschrift")</p>
+        </section>
+
+        <section class="space-y-1">
+            <h2 class="font-semibold text-slate-900">Kontakt</h2>
+            <p>Telefon: @Wert("Telefon")</p>
+            <p>E-Mail: @Wert("Email")</p>
+        </section>
+
+        @if (!string.IsNullOrWhiteSpace(Config["Betrieb:Vertreten"]))
+        {
+            <section class="space-y-1">
+                <h2 class="font-semibold text-slate-900">Vertreten durch</h2>
+                <p>@Config["Betrieb:Vertreten"]</p>
+            </section>
+        }
+
+        <section class="space-y-1">
+            <h2 class="font-semibold text-slate-900">Hinweis</h2>
+            <p>Die LegelisteApp ist ein internes Werkzeug zur Erfassung von Stalldaten und nur für Mitarbeiter des Betriebs bestimmt.</p>
+        </section>
+
+        <p><a href="datenschutz" class="text-marke-600 hover:underline">Datenschutz</a> · <a href="login" class="text-marke-600 hover:underline">Zur Anmeldung</a></p>
+    </div>
+</div>
+
+@code {
+    private string Wert(string feld) =>
+        string.IsNullOrWhiteSpace(Config[$"Betrieb:{feld}"]) ? "[wird ergänzt]" : Config[$"Betrieb:{feld}"]!;
+}

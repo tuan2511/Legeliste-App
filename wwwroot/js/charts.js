@@ -66,6 +66,7 @@ window.renderConsumptionChart = (canvasId, labels, foodData, waterData) => {
             }
         }
     });
+    if (window.legelisteDiagrammeAnpassen) window.legelisteDiagrammeAnpassen();
 };
 
 window.renderPerformanceCurve = (canvasId, labels, datasets) => {
@@ -95,9 +96,9 @@ window.renderPerformanceCurve = (canvasId, labels, datasets) => {
 
     // Moderne, eigenständige Farben
     const colors = {
-        layActual: '#4f46e5', // Deep Indigo
+        layActual: '#677239', // Markenfarbe Oliv
         lossActual: '#14b8a6', // Teal
-        weightActual: '#8b5cf6', // Violet
+        weightActual: '#b45309', // Braun (Ei)
         norm: '#cbd5e1' // Zurückhaltendes Grau
     };
 
@@ -115,6 +116,13 @@ window.renderPerformanceCurve = (canvasId, labels, datasets) => {
     });
     // +4 Wochen Puffer in die Zukunft, aber maximal bis zum Ende der Labels
     let maxXLimitIndex = Math.min(labels.length - 1, maxActualIndex + 4);
+
+    // Grows beyond 100 so that unusually high values (e.g. egg weight) are not clipped.
+    const leftAxisValues = datasets
+        .filter(ds => !ds.type.startsWith('loss'))
+        .flatMap(ds => ds.data)
+        .filter(v => v !== null && v !== undefined);
+    const leftAxisMax = Math.max(100, Math.ceil(Math.max(...leftAxisValues) / 10) * 10);
 
     const formattedDatasets = datasets.map(ds => {
         let borderColor = '#94a3b8';
@@ -210,7 +218,7 @@ window.renderPerformanceCurve = (canvasId, labels, datasets) => {
                     display: true,
                     position: 'left',
                     min: 0,
-                    max: 100,
+                    max: leftAxisMax,
                     title: { display: false }, // Minimalistisch
                     grid: { color: '#f8fafc' }, // Nur helle horizontale Hilfslinien
                     border: { display: false },
@@ -237,4 +245,5 @@ window.renderPerformanceCurve = (canvasId, labels, datasets) => {
             }
         }
     });
+    if (window.legelisteDiagrammeAnpassen) window.legelisteDiagrammeAnpassen();
 };

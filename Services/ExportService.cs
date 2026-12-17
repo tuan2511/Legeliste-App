@@ -24,6 +24,12 @@ public class ExportService
 
         var stalls = entries.Select(e => e.Stall).DistinctBy(s => s?.Id).ToList();
 
+        // Anfangsbestand archivierter Durchgänge (Einträge mit DurchgangId gehören nicht zum laufenden Durchgang des Stalls)
+        var durchgangIds = entries.Where(e => e.DurchgangId != null).Select(e => e.DurchgangId!.Value).Distinct().ToList();
+        var durchgangBestand = await context.StallDurchgaenge
+            .Where(d => durchgangIds.Contains(d.Id))
+            .ToDictionaryAsync(d => d.Id, d => d.AnfangsbestandTiere);
+
         // Moderne Farben
         var headerBg = XLColor.FromHtml("#1e3a8a"); // bg-blue-900
         var headerFg = XLColor.White;
@@ -77,10 +83,11 @@ public class ExportService
                 var entry = stallEntries[i];
                 
                 var pastChanges = await context.DailyEntries
-                    .Where(e => e.StallId == entry.StallId && e.Date < entry.Date && e.Status == EntryStatus.Freigegeben)
+                    .Where(e => e.StallId == entry.StallId && e.DurchgangId == entry.DurchgangId && e.Date < entry.Date && e.Status == EntryStatus.Freigegeben)
                     .SumAsync(e => (e.Verluste ?? 0) - (e.ZugaengeTiere ?? 0));
                 
-                int currentFlockSize = stall.AnfangsbestandTiere - pastChanges;
+                var anfangsbestand = entry.DurchgangId is int dId && durchgangBestand.TryGetValue(dId, out var b) ? b : stall.AnfangsbestandTiere;
+                int currentFlockSize = anfangsbestand - pastChanges;
                 int todayLosses = entry.Verluste ?? 0;
                 int todayZugaenge = entry.ZugaengeTiere ?? 0;
                 int totalEggs = (entry.Eier1Wahl ?? 0) + (entry.Eier2Wahl ?? 0);

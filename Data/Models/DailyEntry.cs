@@ -102,4 +102,18 @@ public class DailyEntry
     public DateTime? FutterWasserZyklusBis { get; set; }
 
     public bool IstAusgestallt { get; set; } = false;
+
+    /// <summary>Archivierter Durchgang, zu dem der Eintrag gehört. Null = laufender Durchgang des Stalls.</summary>
+    public int? DurchgangId { get; set; }
+
+    /// <summary>Kennung aus dem Offline-Formular; verhindert doppelte Einträge, wenn ein Senden wiederholt wird.</summary>
+    public Guid? OfflineId { get; set; }
+
+    [ForeignKey(nameof(DurchgangId))]
+    public StallDurchgang? Durchgang { get; set; }
+
+    public bool HasNegativeValues() =>
+        Verluste < 0 || Eier1Wahl < 0 || Eier2Wahl < 0 || ZugaengeTiere < 0 ||
+        FutterKg < 0 || WasserLiter < 0 || FutterlieferungKg < 0 ||
+        Eigewicht < 0 || Koerpergewicht < 0;
 }

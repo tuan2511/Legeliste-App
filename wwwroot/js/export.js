@@ -28,3 +28,12 @@ window.toggleMobileMenu = (open) => {
         document.body.style.overflow = '';
     }
 };
+
+// Handy: Menü nach Klick auf einen Eintrag schließen. Blazor tauscht beim Seitenwechsel nur den
+// Inhalt aus, das Menü bleibt sonst offen. Ausnahme: Design-Umschalter (man will das Ergebnis sehen).
+document.addEventListener('click', (e) => {
+    const ziel = e.target.closest('#sidebar a, #sidebar button');
+    if (!ziel || ziel.closest('[data-menue-offen-lassen]')) return;
+    if (ziel.getAttribute('aria-label') === 'Menü schließen') return;
+    if (window.innerWidth < 1024) window.toggleMobileMenu(false);
+});

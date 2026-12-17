@@ -6,7 +6,7 @@
 
 <PageTitle>Login - LegelisteApp</PageTitle>
 
-<div class="min-h-screen bg-gradient-to-br from-slate-100 to-blue-50 flex items-center justify-center p-4">
+<div class="min-h-screen bg-gradient-to-br from-slate-100 to-marke-50 flex items-center justify-center p-4">
     <div class="w-full max-w-md">
         <!-- Logo & Title -->
         <div class="text-center mb-8">
@@ -36,7 +36,7 @@
                         <div class="space-y-1.5">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Benutzername</label>
                             <InputText id="username" 
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition-all focus:bg-white focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20"
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition-all focus:bg-white focus:border-marke-400 focus:ring-2 focus:ring-marke-500/20"
                                 placeholder="Ihr Benutzername"
                                 @bind-Value="LoginModel.Username" />
                             <ValidationMessage For="@(() => LoginModel.Username)" class="text-xs text-red-500" />
@@ -45,14 +45,14 @@
                         <div class="space-y-1.5">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Passwort</label>
                             <InputText id="password" type="password"
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition-all focus:bg-white focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20"
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition-all focus:bg-white focus:border-marke-400 focus:ring-2 focus:ring-marke-500/20"
                                 placeholder="••••••••"
                                 @bind-Value="LoginModel.Password" />
                             <ValidationMessage For="@(() => LoginModel.Password)" class="text-xs text-red-500" />
                         </div>
 
                         <button type="submit"
-                            class="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 active:scale-[0.98] transition-all">
+                            class="w-full rounded-xl bg-marke-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-marke-700 active:scale-[0.98] transition-all">
                             Anmelden
                         </button>
                     </div>
@@ -67,7 +67,11 @@
             </div>
         </div>
 
-        <p class="text-center text-xs text-slate-400 mt-6">© @DateTime.Today.Year LegelisteApp</p>
+        <p class="text-center text-xs text-slate-400 mt-6">
+            © @DateTime.Today.Year LegelisteApp ·
+            <a href="impressum" class="hover:text-slate-600 hover:underline">Impressum</a> ·
+            <a href="datenschutz" class="hover:text-slate-600 hover:underline">Datenschutz</a>
+        </p>
     </div>
 </div>
 
@@ -93,7 +97,7 @@
         ErrorMessage = null;
         var result = await AuthService.LoginAsync(LoginModel.Username, LoginModel.Password);
 
-        if (result)
+        if (result == AuthService.LoginErgebnis.Erfolgreich)
         {
             var dbFactory = HttpContext?.RequestServices.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<LegelisteApp.Data.AppDbContext>>();
             if (dbFactory != null)
@@ -104,7 +108,8 @@
                 if (user != null)
                 {
                     string target = "/";
-                    if (user.Role == LegelisteApp.Data.Models.UserRole.Admin) target = "/admin";
+                    if (user.MustChangePassword) target = "/passwort-aendern";
+                    else if (user.Role == LegelisteApp.Data.Models.UserRole.Admin) target = "/admin";
                     else target = "/datenerfassung";
 
                     NavigationManager.NavigateTo(target);
@@ -112,6 +117,10 @@
                 }
             }
             NavigationManager.NavigateTo("/", forceLoad: true);
+        }
+        else if (result == AuthService.LoginErgebnis.Gesperrt)
+        {
+            ErrorMessage = "Zu viele Fehlversuche. Das Konto ist für 15 Minuten gesperrt.";
         }
         else
         {
