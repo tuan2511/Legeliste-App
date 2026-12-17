@@ -6,7 +6,7 @@
 @if (isVisible)
 {
     <div class="modal-overlay fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3 sm:p-4 transition-opacity duration-300">
-        <div class="w-full sm:max-w-md rounded-2xl bg-white shadow-2xl border border-slate-200 transition-all duration-300 transform scale-100 flex flex-col overflow-hidden max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)]">
+        <div class="w-full sm:max-w-md rounded-2xl bg-white shadow-2xl border border-slate-200 transition-all duration-300 transform scale-100 flex flex-col overflow-hidden max-h-[calc(var(--vvh,100dvh)-1.5rem)] sm:max-h-[calc(var(--vvh,100dvh)-2rem)]">
             <div class="bg-marke-600 px-6 py-6 sm:py-8 text-center text-white relative shrink-0">
                 <div class="absolute top-4 right-4">
                      <button @onclick="Close" aria-label="Schließen" class="text-white/80 hover:text-white transition-colors">

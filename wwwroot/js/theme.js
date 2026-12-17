@@ -70,3 +70,19 @@
         if (window.Blazor && window.Blazor.addEventListener) window.Blazor.addEventListener('enhancedload', anwenden);
     });
 })();
+
+// Tatsächlich sichtbare Höhe für Dialoge. Chrome auf Android zählt bei 100dvh teils die
+// eigene Leiste unten mit, dann wird ein hoher Dialog oben/unten abgeschnitten.
+(function () {
+    var vv = window.visualViewport;
+    function setzen() {
+        var h = vv ? vv.height : window.innerHeight;
+        var t = vv ? vv.offsetTop : 0;
+        document.documentElement.style.setProperty('--vvh', Math.round(h) + 'px');
+        document.documentElement.style.setProperty('--vvt', Math.round(t) + 'px');
+    }
+    setzen();
+    if (vv) { vv.addEventListener('resize', setzen); vv.addEventListener('scroll', setzen); }
+    window.addEventListener('resize', setzen);
+    window.addEventListener('orientationchange', function () { setTimeout(setzen, 300); });
+})();
