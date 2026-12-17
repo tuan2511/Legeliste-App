@@ -124,6 +124,13 @@
    gesetzt, wenn genug Platz ist. */
 .modal-overlay {
     overflow-y: auto;
+    /* Wischen im Dialog soll nicht die Seite dahinter bewegen. */
+    overscroll-behavior: contain;
+}
+/* Solange ein Dialog oder das Handy-Menü offen ist, scrollt die Seite dahinter nicht mit. */
+html:has(.modal-overlay),
+html:has(#mobile-overlay:not(.hidden)) {
+    overflow: hidden;
 }
 .modal-overlay > * {
     margin-block: auto;
