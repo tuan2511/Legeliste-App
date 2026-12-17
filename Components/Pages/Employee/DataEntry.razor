@@ -192,11 +192,30 @@
                                 </div>
                             }
                             <div class="space-y-2">
-                                <label class="block text-sm font-medium text-slate-700">Futterlieferung erhalten? (optional, in kg)</label>
-                                <InputNumber min="0" @bind-Value="model.FutterlieferungKg" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" placeholder="Nur ausfüllen bei neuer Lieferung" />
-                                <p class="text-[11px] leading-tight text-slate-500">
-                                    Nur ausfüllen, wenn heute neues Futter ins Silo geliefert wurde.
-                                </p>
+                                <div class="flex items-center gap-2">
+                                    <span class="block text-sm font-medium text-slate-700">Wurde Futter an den Stall geliefert?</span>
+                                    <button type="button" class="-my-3 flex h-11 w-11 shrink-0 items-center justify-center"
+                                            title="@FutterlieferungInfo" aria-label="Was ist eine Futterlieferung an den Stall?" @onclick="() => zeigeFutterInfo = !zeigeFutterInfo">
+                                        <span class="flex h-5 w-5 items-center justify-center rounded-full border border-slate-300 text-[11px] font-bold text-slate-500">i</span>
+                                    </button>
+                                </div>
+                                @if (zeigeFutterInfo)
+                                {
+                                    <p class="rounded-lg border border-blue-100 bg-blue-50/50 p-3 text-xs text-blue-700">@FutterlieferungInfo</p>
+                                }
+                                <div class="flex gap-6">
+                                    <label class="flex items-center gap-2 text-sm text-slate-700">
+                                        <input type="radio" name="futterGeliefert" checked="@futterGeliefert" @onchange="() => futterGeliefert = true" /> Ja
+                                    </label>
+                                    <label class="flex items-center gap-2 text-sm text-slate-700">
+                                        <input type="radio" name="futterGeliefert" checked="@(!futterGeliefert)" @onchange="() => { futterGeliefert = false; model.FutterlieferungKg = null; }" /> Nein
+                                    </label>
+                                </div>
+                                @if (futterGeliefert)
+                                {
+                                    <label class="block text-xs text-slate-500">Gelieferte Menge in kg</label>
+                                    <InputNumber min="0" @bind-Value="model.FutterlieferungKg" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" placeholder="z. B. 500" />
+                                }
                             </div>
                         </div>
                         break;
@@ -389,6 +408,12 @@
     private List<Stall> stalls = new();
     private bool missingPreviousDayData = false;
 
+    // Futterlieferung an den Stall (Notion: "Futterlieferungen" lokal/Stall)
+    private bool futterGeliefert = false;
+    private bool zeigeFutterInfo = false;
+    private const string FutterlieferungInfo =
+        "Gemeint ist Futter, das aus dem Silo in den Futterbehälter dieses Stalls gefüllt wurde. Lieferungen ins Silo trägt der Admin auf der Seite Futterlieferungen ein.";
+
     // Lichtzeit vom letzten Eintrag des Stalls (Notion: "Lichtzeiten und Auslaufzeiten")
     private string? bisherigeLichtVon;
     private string? bisherigeLichtBis;
@@ -575,6 +600,12 @@
             return;
         }
 
+        if (futterGeliefert && (model.FutterlieferungKg ?? 0) <= 0)
+        {
+            errorMessage = "Bitte die gelieferte Futtermenge in kg eingeben oder bei der Futterlieferung „Nein“ wählen.";
+            return;
+        }
+
         try
         {
             using var context = await DbFactory.CreateDbContextAsync();
@@ -660,6 +691,7 @@
         isSuccess = false;
         missingPreviousDayData = false;
         lichtGeladenFuer = null;
+        futterGeliefert = false;
     }
 
     private string GetStallName(int stallId)
