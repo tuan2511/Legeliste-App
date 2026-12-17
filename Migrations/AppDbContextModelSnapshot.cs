@@ -127,6 +127,9 @@ namespace LegelisteApp.Migrations
                     b.Property<string>("LichtVon")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("OfflineId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int>("StallId")
                         .HasColumnType("int");
 
@@ -182,6 +185,51 @@ namespace LegelisteApp.Migrations
                     b.HasIndex("StallId");
 
                     b.ToTable("FeedDeliveries");
+                });
+
+            modelBuilder.Entity("LegelisteApp.Data.Models.OfflineKonflikt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreatorId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DatenJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("EmpfangenAm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ErfasstAm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Erledigt")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("OfflineId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("StallId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatorId");
+
+                    b.HasIndex("OfflineId")
+                        .IsUnique();
+
+                    b.HasIndex("StallId");
+
+                    b.ToTable("OfflineKonflikte");
                 });
 
             modelBuilder.Entity("LegelisteApp.Data.Models.Stall", b =>
@@ -321,6 +369,25 @@ namespace LegelisteApp.Migrations
                     b.HasOne("LegelisteApp.Data.Models.Stall", "Stall")
                         .WithMany()
                         .HasForeignKey("StallId");
+
+                    b.Navigation("Stall");
+                });
+
+            modelBuilder.Entity("LegelisteApp.Data.Models.OfflineKonflikt", b =>
+                {
+                    b.HasOne("LegelisteApp.Data.Models.User", "Creator")
+                        .WithMany()
+                        .HasForeignKey("CreatorId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("LegelisteApp.Data.Models.Stall", "Stall")
+                        .WithMany()
+                        .HasForeignKey("StallId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Creator");
 
                     b.Navigation("Stall");
                 });

@@ -188,6 +188,38 @@
         }
     }
 
+    @if (offlineKonflikte.Any())
+    {
+        <!-- Notion: "Offline-Formular" – offline erfasste Einträge, die nichts überschrieben haben -->
+        <div class="rounded-xl border border-orange-200 bg-orange-50 shadow-sm overflow-hidden">
+            <div class="border-b border-orange-100 px-6 py-4 bg-orange-100/50">
+                <h3 class="text-base font-semibold text-orange-900">Hinweis: Offline-Einträge mit Konflikt (@offlineKonflikte.Count)</h3>
+                <p class="text-xs text-orange-800">Diese Einträge wurden offline erfasst. Für Stall und Tag gab es beim Senden schon einen Eintrag, deshalb wurde nichts überschrieben. Bitte vergleichen und den bestehenden Eintrag bei Bedarf bearbeiten.</p>
+            </div>
+            <div class="divide-y divide-orange-100">
+                @foreach (var k in offlineKonflikte)
+                {
+                    var d = KonfliktDaten(k);
+                    <div class="px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div class="text-sm text-slate-700 space-y-1">
+                            <div class="font-semibold text-slate-900">@k.Stall?.Name · @k.Date.ToString("dd.MM.yyyy")</div>
+                            <div class="text-xs text-slate-500">von @k.Creator?.Username, erfasst @k.ErfasstAm.ToString("dd.MM.yyyy HH:mm"), gesendet @k.EmpfangenAm.ToString("dd.MM.yyyy HH:mm")</div>
+                            @if (d != null)
+                            {
+                                <div class="text-xs">Verluste @d.Verluste · Zugänge @(d.ZugaengeTiere ?? 0) · Eier @d.Eier1Wahl / @(d.Eier2Wahl ?? 0) · Futter @d.FutterKg kg · Wasser @d.WasserLiter L@(d.FutterlieferungKg is decimal fl ? $" · Lieferung {fl} kg" : "")@(string.IsNullOrEmpty(d.LichtVon) ? "" : $" · Licht {d.LichtVon}–{d.LichtBis}")</div>
+                                @if (!string.IsNullOrWhiteSpace(d.Bemerkungen))
+                                {
+                                    <div class="text-xs italic">„@d.Bemerkungen“</div>
+                                }
+                            }
+                        </div>
+                        <button class="shrink-0 rounded-lg border border-orange-300 bg-white px-3 py-1.5 text-xs font-medium text-orange-800 hover:bg-orange-100" @onclick="() => KonfliktErledigt(k.Id)">Erledigt</button>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
     @if (pendingEntries.Any())
     {
         <div class="rounded-xl border border-amber-200 bg-amber-50 shadow-sm overflow-hidden">
@@ -597,6 +629,7 @@
     private bool isAdmin = false;
 
     private List<DailyEntry> pendingEntries = new();
+    private List<OfflineKonflikt> offlineKonflikte = new();
     private List<DailyEntry> historyEntries = new();
     private List<DailyEntry> allHistoryEntries = new();
     private List<StallStatistic> stallStats = new();
@@ -713,6 +746,14 @@
         using var context = await DbFactory.CreateDbContextAsync();
 
         allStalls = await context.Stalls.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
+
+        offlineKonflikte = await context.OfflineKonflikte
+            .Include(k => k.Stall)
+            .Include(k => k.Creator)
+            .Where(k => !k.Erledigt)
+            .OrderBy(k => k.Date)
+            .AsNoTracking()
+            .ToListAsync();
 
         // Offene Freigaben
         pendingEntries = await context.DailyEntries
@@ -1023,6 +1064,19 @@
         newFeedDelivery = new FeedDelivery { StallId = stallId > 0 ? stallId : null, Date = DateTime.Today, AmountKg = 0 };
         feedSaveMessage = "";
         showFeedModal = true;
+    }
+
+    private static LegelisteApp.Services.OfflineFormularApi.OfflineEintrag? KonfliktDaten(OfflineKonflikt k)
+    {
+        try { return System.Text.Json.JsonSerializer.Deserialize<LegelisteApp.Services.OfflineFormularApi.OfflineEintrag>(k.DatenJson); }
+        catch { return null; }
+    }
+
+    private async Task KonfliktErledigt(int id)
+    {
+        using var context = await DbFactory.CreateDbContextAsync();
+        await context.OfflineKonflikte.Where(k => k.Id == id).ExecuteUpdateAsync(u => u.SetProperty(k => k.Erledigt, true));
+        offlineKonflikte.RemoveAll(k => k.Id == id);
     }
 
     private async Task ExportLast7Days()

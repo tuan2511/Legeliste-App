@@ -1,0 +1,13 @@
+{
+  "name": "Legeliste – Offline-Formular",
+  "short_name": "Legeliste",
+  "start_url": "/offline/index.html",
+  "scope": "/offline/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "lang": "de",
+  "icons": [
+    { "src": "/favicon.png", "sizes": "200x200", "type": "image/png" }
+  ]
+}

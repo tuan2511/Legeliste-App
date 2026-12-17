@@ -2,6 +2,7 @@
 
 @source "../Components/**/*.razor";
 @source "../wwwroot/**/*.js";
+@source "../wwwroot/offline/*.html";
 
 /* ── Custom Theme (ersetzt die alte tailwind.config) ── */
 @theme {

@@ -15,6 +15,7 @@ public class AppDbContext : DbContext
     public DbSet<DailyEntry> DailyEntries { get; set; }
     public DbSet<FeedDelivery> FeedDeliveries { get; set; }
     public DbSet<StallDurchgang> StallDurchgaenge { get; set; }
+    public DbSet<OfflineKonflikt> OfflineKonflikte { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -24,6 +25,12 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<DailyEntry>()
             .HasIndex(e => new { e.StallId, e.Date })
             .IsUnique();
+
+        modelBuilder.Entity<OfflineKonflikt>().HasIndex(k => k.OfflineId).IsUnique();
+        modelBuilder.Entity<OfflineKonflikt>()
+            .HasOne(k => k.Creator).WithMany().HasForeignKey(k => k.CreatorId).OnDelete(DeleteBehavior.NoAction);
+        modelBuilder.Entity<OfflineKonflikt>()
+            .HasOne(k => k.Stall).WithMany().HasForeignKey(k => k.StallId).OnDelete(DeleteBehavior.Cascade);
 
         // Archivierte Einträge bleiben erhalten, auch wenn ein Durchgang gelöscht würde
         modelBuilder.Entity<DailyEntry>()

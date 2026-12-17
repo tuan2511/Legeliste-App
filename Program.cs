@@ -24,6 +24,13 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.Name = "LegelisteAuthCookie";
         options.LoginPath = "/login";
         options.AccessDeniedPath = "/access-denied";
+        // API (Offline-Formular) bekommt 401 statt Weiterleitung zur Login-Seite
+        options.Events.OnRedirectToLogin = ctx =>
+        {
+            if (ctx.Request.Path.StartsWithSegments("/api")) ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            else ctx.Response.Redirect(ctx.RedirectUri);
+            return Task.CompletedTask;
+        };
     });
     
 builder.Services.AddCascadingAuthenticationState();
@@ -65,6 +72,8 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+
+app.MapOfflineFormularApi();
 
 app.MapGet("/logout", async (HttpContext httpContext) =>
 {
