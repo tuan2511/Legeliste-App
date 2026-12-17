@@ -12,6 +12,7 @@ public class Stall
     public required string Name { get; set; }
 
     [Required]
+    [Range(0, int.MaxValue, ErrorMessage = "Der Anfangsbestand darf nicht negativ sein.")]
     public int AnfangsbestandTiere { get; set; }
 
     [Required]

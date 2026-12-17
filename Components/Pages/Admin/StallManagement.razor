@@ -49,7 +49,7 @@
                         
                         <div class="space-y-1">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Anfangsbestand Tiere</label>
-                            <InputNumber @bind-Value="newStall.AnfangsbestandTiere" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" />
+                            <InputNumber min="0" @bind-Value="newStall.AnfangsbestandTiere" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" />
                             <ValidationMessage For="@(() => newStall.AnfangsbestandTiere)" class="text-xs text-red-500 mt-1" />
                         </div>
                         
@@ -147,7 +147,7 @@
                 </div>
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Anfangsbestand</label>
-                    <input type="number" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingStall.AnfangsbestandTiere" />
+                    <input type="number" min="0" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingStall.AnfangsbestandTiere" />
                 </div>
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Einstallungsdatum</label>
@@ -161,6 +161,10 @@
                         <option value="7">Alle 7 Tage</option>
                     </select>
                 </div>
+                @if (!string.IsNullOrEmpty(editStallMessage))
+                {
+                    <div class="rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-700">@editStallMessage</div>
+                }
             </div>
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
                 <button class="px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-900" @onclick="() => editingStall = null">Abbrechen</button>
@@ -191,6 +195,7 @@
 
     private Stall? editingStall = null;
     private int editingStallZyklusTage = 1;
+    private string editStallMessage = "";
     private bool showDeleteConfirm = false;
     private int deleteStallId = 0;
     private bool isLoading = true;
@@ -234,11 +239,19 @@
             FutterWasserZyklusTage = stall.FutterWasserZyklusTage
         };
         editingStallZyklusTage = stall.FutterWasserZyklusTage ?? 1;
+        editStallMessage = "";
     }
 
     private async Task SaveEdit()
     {
         if (editingStall == null) return;
+
+        if (editingStall.AnfangsbestandTiere < 0)
+        {
+            editStallMessage = "Der Anfangsbestand darf nicht negativ sein.";
+            return;
+        }
+
         using var context = await DbFactory.CreateDbContextAsync();
         var dbStall = await context.Stalls.FindAsync(editingStall.Id);
         if (dbStall != null)

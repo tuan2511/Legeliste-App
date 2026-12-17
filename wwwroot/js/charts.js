@@ -116,6 +116,13 @@ window.renderPerformanceCurve = (canvasId, labels, datasets) => {
     // +4 Wochen Puffer in die Zukunft, aber maximal bis zum Ende der Labels
     let maxXLimitIndex = Math.min(labels.length - 1, maxActualIndex + 4);
 
+    // Grows beyond 100 so that unusually high values (e.g. egg weight) are not clipped.
+    const leftAxisValues = datasets
+        .filter(ds => !ds.type.startsWith('loss'))
+        .flatMap(ds => ds.data)
+        .filter(v => v !== null && v !== undefined);
+    const leftAxisMax = Math.max(100, Math.ceil(Math.max(...leftAxisValues) / 10) * 10);
+
     const formattedDatasets = datasets.map(ds => {
         let borderColor = '#94a3b8';
         let backgroundColor = 'transparent';
@@ -210,7 +217,7 @@ window.renderPerformanceCurve = (canvasId, labels, datasets) => {
                     display: true,
                     position: 'left',
                     min: 0,
-                    max: 100,
+                    max: leftAxisMax,
                     title: { display: false }, // Minimalistisch
                     grid: { color: '#f8fafc' }, // Nur helle horizontale Hilfslinien
                     border: { display: false },

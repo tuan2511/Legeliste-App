@@ -218,24 +218,24 @@
                                 </td>
                                 <td class="px-4 py-3">@entry.Stall?.Name</td>
                                 <td class="px-4 py-3 text-center">
-                                    @if (isAdmin) { <input type="number" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Verluste" placeholder="0" /> }
+                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Verluste" placeholder="0" /> }
                                     else { <span>@entry.Verluste</span> }
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    @if (isAdmin) { <input type="number" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.ZugaengeTiere" placeholder="0" /> }
+                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.ZugaengeTiere" placeholder="0" /> }
                                     else { <span>@(entry.ZugaengeTiere ?? 0)</span> }
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    @if (isAdmin) { <input type="number" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Eier1Wahl" placeholder="0" /> }
+                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Eier1Wahl" placeholder="0" /> }
                                     else { <span>@entry.Eier1Wahl</span> }
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    @if (isAdmin) { <input type="number" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Eier2Wahl" placeholder="0" /> }
+                                    @if (isAdmin) { <input type="number" min="0" class="w-16 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.Eier2Wahl" placeholder="0" /> }
                                     else { <span>@entry.Eier2Wahl</span> }
                                 </td>
                                 <td class="px-4 py-3 text-center">
                                     <div class="flex flex-col items-center">
-                                        @if (isAdmin) { <input type="number" step="0.1" class="w-20 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.FutterKg" placeholder="0" /> }
+                                        @if (isAdmin) { <input type="number" min="0" step="0.1" class="w-20 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.FutterKg" placeholder="0" /> }
                                         else { <span>@((entry.FutterKg ?? 0).ToString("N1"))</span> }
                                         @if (entry.FutterlieferungKg.HasValue)
                                         {
@@ -246,7 +246,7 @@
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    @if (isAdmin) { <input type="number" step="0.1" class="w-20 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.WasserLiter" placeholder="0" /> }
+                                    @if (isAdmin) { <input type="number" min="0" step="0.1" class="w-20 rounded border-amber-200 px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 text-center" @bind="entry.WasserLiter" placeholder="0" /> }
                                     else { <span>@((entry.WasserLiter ?? 0).ToString("N1"))</span> }
                                 </td>
                                 <td class="px-4 py-3">
@@ -400,33 +400,33 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Eier 1. Wahl</label>
-                        <input type="number" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.Eier1Wahl" />
+                        <input type="number" min="0" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.Eier1Wahl" />
                     </div>
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Eier 2. Wahl</label>
-                        <input type="number" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.Eier2Wahl" />
+                        <input type="number" min="0" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.Eier2Wahl" />
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futter (kg)</label>
-                        <input type="number" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.FutterKg" />
+                        <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.FutterKg" />
                     </div>
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Wasser (l)</label>
-                        <input type="number" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.WasserLiter" />
+                        <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.WasserLiter" />
                     </div>
                 </div>
 
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futterlieferung (optional, in kg)</label>
-                    <input type="number" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20 border-blue-200 bg-blue-50/30" @bind="editingEntry.FutterlieferungKg" />
+                    <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20 border-blue-200 bg-blue-50/30" @bind="editingEntry.FutterlieferungKg" />
                 </div>
 
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Verluste</label>
-                    <input type="number" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-red-500/20" @bind="editingEntry.Verluste" />
+                    <input type="number" min="0" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-red-500/20" @bind="editingEntry.Verluste" />
                 </div>
 
                 <div class="border-t border-slate-100 pt-4 grid grid-cols-2 gap-4">
@@ -446,7 +446,13 @@
                     {
                         var idx = i;
                         <div class="mt-1">
-                            <label class="text-xs text-slate-500">Auslaufzeit @(idx + 1)</label>
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs text-slate-500">Auslaufzeit @(idx + 1)</label>
+                                @if (idx >= 1)
+                                {
+                                    <button type="button" @onclick="() => RemoveAuslaufzeit(idx)" class="text-xs font-medium text-red-600 hover:text-red-700">Entfernen</button>
+                                }
+                            </div>
                             <div class="flex items-center gap-2">
                                 <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" value="@GetAuslaufVon(idx)" @onchange="@(e => SetAuslaufVon(idx, e.Value?.ToString()))" />
                                 <span class="shrink-0 text-sm text-slate-400">bis</span>
@@ -467,7 +473,13 @@
                         {
                             var idx = i;
                             <div class="space-y-1">
-                                <label class="text-xs text-slate-500">@(idx + 1). Kontrolle</label>
+                                <div class="flex items-center justify-between">
+                                    <label class="text-xs text-slate-500">@(idx + 1). Kontrolle</label>
+                                    @if (idx >= 2)
+                                    {
+                                        <button type="button" @onclick="() => RemoveKontrollzeit(idx)" class="text-xs font-medium text-red-600 hover:text-red-700">Entfernen</button>
+                                    }
+                                </div>
                                 <input type="time" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" value="@GetKontrollzeit(idx)" @onchange="@(e => SetKontrollzeit(idx, e.Value?.ToString()))" />
                             </div>
                         }
@@ -481,11 +493,11 @@
                 <div class="border-t border-slate-100 pt-4 grid grid-cols-2 gap-4">
                     <div class="space-y-1">
                         <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Eigewicht (g)</label>
-                        <input type="number" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.Eigewicht" />
+                        <input type="number" min="0" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.Eigewicht" />
                     </div>
                     <div class="space-y-1">
-                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Körpergewicht (g)</label>
-                        <input type="number" step="0.1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="editingEntry.Koerpergewicht" />
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Körpergewicht (kg)</label>
+                        <input type="number" min="0" step="0.001" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="EditKoerpergewichtKg" />
                     </div>
                 </div>
 
@@ -493,6 +505,11 @@
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Bemerkungen</label>
                     <textarea class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" rows="3" @bind="editingEntry.Bemerkungen"></textarea>
                 </div>
+
+                @if (!string.IsNullOrEmpty(editSaveMessage))
+                {
+                    <div class="rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-700">@editSaveMessage</div>
+                }
             </div>
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
                 <button class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
@@ -598,6 +615,35 @@
     private DailyEntry? editingEntry = null;
     private int editAuslaufzeitAnzahl = 1;
     private int editKontrollzeitAnzahl = 2;
+    private string editSaveMessage = "";
+
+    private decimal? EditKoerpergewichtKg
+    {
+        get => editingEntry?.Koerpergewicht / 1000;
+        set { if (editingEntry != null) editingEntry.Koerpergewicht = value * 1000; }
+    }
+
+    private void RemoveAuslaufzeit(int index)
+    {
+        for (int i = index; i < 3; i++)
+        {
+            SetAuslaufVon(i, GetAuslaufVon(i + 1));
+            SetAuslaufBis(i, GetAuslaufBis(i + 1));
+        }
+        SetAuslaufVon(3, null);
+        SetAuslaufBis(3, null);
+        editAuslaufzeitAnzahl--;
+    }
+
+    private void RemoveKontrollzeit(int index)
+    {
+        for (int i = index; i < 3; i++)
+        {
+            SetKontrollzeit(i, GetKontrollzeit(i + 1));
+        }
+        SetKontrollzeit(3, null);
+        editKontrollzeitAnzahl--;
+    }
 
     private string? GetAuslaufVon(int i) => i switch { 0 => editingEntry?.Auslaufzeit1Von, 1 => editingEntry?.Auslaufzeit2Von, 2 => editingEntry?.Auslaufzeit3Von, _ => editingEntry?.Auslaufzeit4Von };
     private string? GetAuslaufBis(int i) => i switch { 0 => editingEntry?.Auslaufzeit1Bis, 1 => editingEntry?.Auslaufzeit2Bis, 2 => editingEntry?.Auslaufzeit3Bis, _ => editingEntry?.Auslaufzeit4Bis };
@@ -776,6 +822,7 @@
 
     private void StartEdit(DailyEntry entry)
     {
+        editSaveMessage = "";
         // Erstelle eine Kopie damit Abbrechen kein Problem macht
         editingEntry = new DailyEntry
         {
@@ -810,6 +857,13 @@
     private async Task SaveEdit()
     {
         if (editingEntry == null) return;
+
+        if (editingEntry.HasNegativeValues())
+        {
+            editSaveMessage = "Zahlenwerte dürfen nicht negativ sein.";
+            return;
+        }
+
         using var context = await DbFactory.CreateDbContextAsync();
         var dbEntry = await context.DailyEntries.FindAsync(editingEntry.Id);
         if (dbEntry != null)
@@ -897,6 +951,12 @@
         if (!entry.Verluste.HasValue || !entry.Eier1Wahl.HasValue || !entry.FutterKg.HasValue || !entry.WasserLiter.HasValue)
         {
             await JS.InvokeVoidAsync("alert", "Fehler: Verluste, Eier 1. Wahl, Futterverbrauch und Wasserverbrauch sind Pflichtfelder. Bitte füllen Sie alle aus, bevor Sie freigeben!");
+            return;
+        }
+
+        if (entry.HasNegativeValues())
+        {
+            await JS.InvokeVoidAsync("alert", "Fehler: Zahlenwerte dürfen nicht negativ sein.");
             return;
         }
 

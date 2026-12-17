@@ -142,7 +142,7 @@
                             <div class="space-y-4">
                                 <div>
                                     <label class="block text-sm font-medium text-slate-700">Verluste <span class="text-red-500">*</span></label>
-                                    <InputNumber @bind-Value="model.Verluste" placeholder="0" class="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+                                    <InputNumber min="0" @bind-Value="model.Verluste" placeholder="0" class="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
                                     <ValidationMessage For="@(() => model.Verluste)" class="text-xs text-red-500 mt-1" />
                                 </div>
                                 <div class="flex items-center gap-2">
@@ -154,12 +154,12 @@
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div class="space-y-2">
                                     <label class="block text-sm font-medium text-slate-700">Eier 1e Wahl <span class="text-red-500">*</span></label>
-                                    <InputNumber @bind-Value="model.Eier1Wahl" placeholder="0" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+                                    <InputNumber min="0" @bind-Value="model.Eier1Wahl" placeholder="0" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
                                     <ValidationMessage For="@(() => model.Eier1Wahl)" class="text-xs text-red-500 mt-1" />
                                 </div>
                                 <div class="space-y-2">
                                     <label class="block text-sm font-medium text-slate-700">Eier 2e Wahl</label>
-                                    <InputNumber @bind-Value="model.Eier2Wahl" placeholder="0" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+                                    <InputNumber min="0" @bind-Value="model.Eier2Wahl" placeholder="0" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -172,7 +172,7 @@
                                         }
                                         <span class="text-red-500">*</span>
                                     </label>
-                                    <InputNumber @bind-Value="model.FutterKg" placeholder="0" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+                                    <InputNumber min="0" @bind-Value="model.FutterKg" placeholder="0" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
                                     <ValidationMessage For="@(() => model.FutterKg)" class="text-xs text-red-500 mt-1" />
                                 </div>
                                 <div class="space-y-2">
@@ -184,7 +184,7 @@
                                         }
                                         <span class="text-red-500">*</span>
                                     </label>
-                                    <InputNumber @bind-Value="model.WasserLiter" placeholder="0" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+                                    <InputNumber min="0" @bind-Value="model.WasserLiter" placeholder="0" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
                                     <ValidationMessage For="@(() => model.WasserLiter)" class="text-xs text-red-500 mt-1" />
                                 </div>
                             </div>
@@ -197,7 +197,7 @@
                             }
                             <div class="space-y-2">
                                 <label class="block text-sm font-medium text-slate-700">Futterlieferung erhalten? (optional, in kg)</label>
-                                <InputNumber @bind-Value="model.FutterlieferungKg" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" placeholder="Nur ausfüllen bei neuer Lieferung" />
+                                <InputNumber min="0" @bind-Value="model.FutterlieferungKg" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" placeholder="Nur ausfüllen bei neuer Lieferung" />
                                 <p class="text-[11px] leading-tight text-slate-500">
                                     Nur ausfüllen, wenn heute neues Futter ins Silo geliefert wurde.
                                 </p>
@@ -218,7 +218,13 @@
                                     {
                                         var idx = i;
                                         <div class="space-y-1.5">
-                                            <span class="text-xs text-slate-500">@(idx + 1). Kontrolle</span>
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs text-slate-500">@(idx + 1). Kontrolle</span>
+                                                @if (idx >= 2)
+                                                {
+                                                    <button type="button" @onclick="() => RemoveKontrollzeit(idx)" class="text-xs font-medium text-red-600 hover:text-red-700">Entfernen</button>
+                                                }
+                                            </div>
                                             <InputText type="time" @bind-Value="model.Kontrollzeiten[idx]" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" placeholder="z.B. 07:00" />
                                         </div>
                                     }
@@ -239,7 +245,13 @@
                                     {
                                         var idx = i;
                                         <div>
-                                            <label class="block text-xs font-medium text-slate-500 mb-1">Auslaufzeit @(idx + 1)</label>
+                                            <div class="flex items-center justify-between mb-1">
+                                                <label class="block text-xs font-medium text-slate-500">Auslaufzeit @(idx + 1)</label>
+                                                @if (idx >= 1)
+                                                {
+                                                    <button type="button" @onclick="() => RemoveAuslaufzeit(idx)" class="text-xs font-medium text-red-600 hover:text-red-700">Entfernen</button>
+                                                }
+                                            </div>
                                             <div class="flex items-center gap-2">
                                                 <InputText type="time" @bind-Value="model.AuslaufzeitVon[idx]" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" placeholder="08:00" />
                                                 <span class="shrink-0 text-sm text-slate-400">bis</span>
@@ -269,11 +281,11 @@
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div class="space-y-2">
                                     <label class="block text-sm font-medium text-slate-700">Eigewicht (g)</label>
-                                    <InputNumber @bind-Value="model.Eigewicht" placeholder="0" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+                                    <InputNumber min="0" @bind-Value="model.Eigewicht" placeholder="0" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
                                 </div>
                                 <div class="space-y-2">
                                     <label class="block text-sm font-medium text-slate-700">Körpergewicht (kg)</label>
-                                    <InputNumber @bind-Value="model.KoerpergewichtKg" step="0.001" placeholder="0.000" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+                                    <InputNumber min="0" @bind-Value="model.KoerpergewichtKg" step="0.001" placeholder="0.000" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
                                 </div>
                             </div>
                         </div>
@@ -498,6 +510,14 @@
             return;
         }
 
+        if (model.Verluste < 0 || model.Eier1Wahl < 0 || model.Eier2Wahl < 0 || model.ZugaengeTiere < 0 ||
+            model.FutterKg < 0 || model.WasserLiter < 0 || model.FutterlieferungKg < 0 ||
+            model.Eigewicht < 0 || model.KoerpergewichtKg < 0)
+        {
+            errorMessage = "Zahlenwerte dürfen nicht negativ sein.";
+            return;
+        }
+
         try
         {
             using var context = await DbFactory.CreateDbContextAsync();
@@ -594,6 +614,28 @@
     private string GetStallName(int stallId)
     {
         return stalls.FirstOrDefault(s => s.Id == stallId)?.Name ?? "Unbekannt";
+    }
+
+    private void RemoveAuslaufzeit(int index)
+    {
+        for (int i = index; i < 3; i++)
+        {
+            model.AuslaufzeitVon[i] = model.AuslaufzeitVon[i + 1];
+            model.AuslaufzeitBis[i] = model.AuslaufzeitBis[i + 1];
+        }
+        model.AuslaufzeitVon[3] = null;
+        model.AuslaufzeitBis[3] = null;
+        auslaufzeitAnzahl--;
+    }
+
+    private void RemoveKontrollzeit(int index)
+    {
+        for (int i = index; i < 3; i++)
+        {
+            model.Kontrollzeiten[i] = model.Kontrollzeiten[i + 1];
+        }
+        model.Kontrollzeiten[3] = null;
+        kontrollzeitAnzahl--;
     }
 
     private int? GetZyklusTage()

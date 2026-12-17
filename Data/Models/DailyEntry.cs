@@ -102,4 +102,9 @@ public class DailyEntry
     public DateTime? FutterWasserZyklusBis { get; set; }
 
     public bool IstAusgestallt { get; set; } = false;
+
+    public bool HasNegativeValues() =>
+        Verluste < 0 || Eier1Wahl < 0 || Eier2Wahl < 0 || ZugaengeTiere < 0 ||
+        FutterKg < 0 || WasserLiter < 0 || FutterlieferungKg < 0 ||
+        Eigewicht < 0 || Koerpergewicht < 0;
 }
