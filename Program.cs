@@ -67,6 +67,10 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
 
 builder.Services.AddCascadingAuthenticationState();
+
+// Für Azure/Monitoring: /health meldet, ob App und Datenbank erreichbar sind
+builder.Services.AddHealthChecks()
+    .AddCheck<DatenbankHealthCheck>("datenbank");
 // Offene Blazor-Verbindungen prüfen die Anmeldung alle 5 Minuten neu
 builder.Services.AddScoped<Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider, RevalidierenderAuthStateProvider>();
 
@@ -153,6 +157,9 @@ app.UseRateLimiter();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+// Gibt nur "Healthy"/"Unhealthy" zurück, keine Details (öffentlich erreichbar)
+app.MapHealthChecks("/health").DisableRateLimiting();
+
 app.MapRazorComponents<App>()
     // Blazor setzt selbst "Content-Security-Policy: frame-ancestors 'self'"; strenger: gar nicht einbetten
     .AddInteractiveServerRenderMode(o => o.ContentSecurityFrameAncestorsPolicy = "'none'");
