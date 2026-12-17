@@ -52,6 +52,7 @@ public static class BackupApi
                 ("DailyEntries", await db.DailyEntries.AsNoTracking().OrderBy(x => x.Id).ToListAsync()),
                 ("FeedDeliveries", await db.FeedDeliveries.AsNoTracking().OrderBy(x => x.Id).ToListAsync()),
                 ("OfflineKonflikte", await db.OfflineKonflikte.AsNoTracking().OrderBy(x => x.Id).ToListAsync()),
+                ("Silos", await db.Silos.AsNoTracking().OrderBy(x => x.Id).ToListAsync()),
             };
             var migration = (await db.Database.GetAppliedMigrationsAsync()).LastOrDefault();
 

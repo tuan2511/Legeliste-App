@@ -71,6 +71,15 @@
                             <p class="text-[10px] text-slate-400">Wie oft Futter/Wasser in diesem Stall abgelesen wird.</p>
                         </div>
 
+                        <div class="space-y-1">
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futter kommt aus</label>
+                            <select @bind="newStall.SiloId" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20">
+                                @foreach (var silo in silos) { <option value="@silo.Id">@silo.Name</option> }
+                                <option value="">Kein Silo (Lieferung direkt an den Stall)</option>
+                            </select>
+                            <p class="text-[10px] text-slate-400">Eine Futterlieferung im Formular wird aus diesem Silo umgebucht.</p>
+                        </div>
+
                         <button type="submit" class="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition-colors">
                             Stall speichern
                         </button>
@@ -121,7 +130,7 @@
                                     }
                                 </td>
                                 <td class="px-6 py-4 text-slate-600">@stall.Einstallungsdatum.ToShortDateString()</td>
-                                <td class="px-6 py-4 text-slate-600">@(stall.FutterWasserZyklusTage is int t && t > 1 ? $"alle {t} Tage" : "täglich")</td>
+                                <td class="px-6 py-4 text-slate-600">@(stall.FutterWasserZyklusTage is int t && t > 1 ? $"alle {t} Tage" : "täglich")<div class="text-[11px] text-slate-400">🏭 @(silos.FirstOrDefault(x => x.Id == stall.SiloId)?.Name ?? "kein Silo")</div></td>
                                 <td class="px-6 py-4">
                                     <div class="flex justify-center gap-2">
                                         @if (stall.AusstallungsDatum != null)
@@ -278,6 +287,14 @@
                         <option value="7">Alle 7 Tage</option>
                     </select>
                 </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Futter kommt aus</label>
+                    <select @bind="editingStall.SiloId" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20">
+                        @foreach (var silo in silos) { <option value="@silo.Id">@silo.Name</option> }
+                        <option value="">Kein Silo (Lieferung direkt an den Stall)</option>
+                    </select>
+                    <p class="text-[11px] text-slate-500">Gilt auch rückwirkend für den Silo-Bestand: Bisherige Lieferungen an diesen Stall werden dann vom neuen Silo abgezogen.</p>
+                </div>
                 <div class="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
                     <label class="flex items-center gap-2 text-sm font-medium text-slate-800">
                         <input type="checkbox" class="h-4 w-4 rounded border-slate-300" checked="@editIstAusgestallt" @onchange="OnAusgestalltChanged" />
@@ -321,6 +338,7 @@
 
 @code {
     private List<Stall> stalls = new();
+    private List<Silo> silos = new();
     private Stall newStall = new() { Name = "", Einstallungsdatum = DateTime.Today };
     private int newStallZyklusTage = 1;
 
@@ -354,6 +372,9 @@
     {
         using var context = await DbFactory.CreateDbContextAsync();
         stalls = await context.Stalls.OrderBy(s => s.Name).ToListAsync();
+        silos = await context.Silos.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
+        if (newStall.Id == 0 && newStall.SiloId == null && string.IsNullOrEmpty(newStall.Name))
+            newStall.SiloId = silos.FirstOrDefault()?.Id; // Standard: erstes Silo (Zentralsilo)
 
         // Aktueller Bestand = Anfangsbestand - (Verluste - Zugänge) aus freigegebenen Einträgen, wie im Dashboard
         var changes = await context.DailyEntries
@@ -523,7 +544,8 @@
             Einstallungsdatum = stall.Einstallungsdatum,
             FutterWasserZyklusTage = stall.FutterWasserZyklusTage,
             AusstallungsDatum = stall.AusstallungsDatum,
-            DurchgangName = AktuellerDurchgangName(stall)
+            DurchgangName = AktuellerDurchgangName(stall),
+            SiloId = stall.SiloId
         };
         editIstAusgestallt = stall.AusstallungsDatum != null;
         editingStallZyklusTage = stall.FutterWasserZyklusTage ?? 1;
@@ -553,6 +575,7 @@
             dbStall.Name = editingStall.Name;
             dbStall.DurchgangName = string.IsNullOrWhiteSpace(editingStall.DurchgangName) ? null : editingStall.DurchgangName.Trim();
             dbStall.FutterWasserZyklusTage = editingStallZyklusTage > 1 ? editingStallZyklusTage : null;
+            dbStall.SiloId = editingStall.SiloId;
             dbStall.AusstallungsDatum = editIstAusgestallt ? editingStall.AusstallungsDatum?.Date : null;
             await context.SaveChangesAsync();
         }

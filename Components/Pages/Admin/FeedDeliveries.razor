@@ -13,7 +13,7 @@
     <div class="flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6">
         <div>
             <h1 class="text-lg font-semibold text-slate-900">Futterlieferungen</h1>
-            <p class="text-sm text-slate-500">Externe Futtermittelzulieferungen erfassen</p>
+            <p class="text-sm text-slate-500">Lieferungen ins Silo erfassen. Lieferungen an die Ställe kommen über das Formular.</p>
         </div>
     </div>
 </header>
@@ -60,16 +60,18 @@
                 </div>
 
                 <div class="space-y-1">
-                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Stall (optional)</label>
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Silo <span class="text-red-500">*</span></label>
                     <select class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20"
-                            @bind="newDelivery.StallId">
-                        <option value="">Alle Ställe (globale Lieferung)</option>
-                        @foreach (var s in stalls)
+                            @bind="newDelivery.SiloId">
+                        @foreach (var s in siloBestaende)
                         {
-                            <option value="@s.Id">@s.Name</option>
+                            <option value="@s.SiloId">@s.Name</option>
                         }
                     </select>
-                    <p class="text-[10px] text-slate-400">Leer lassen = Lieferung gilt global für alle Ställe</p>
+                    @if (!siloBestaende.Any())
+                    {
+                        <p class="text-[10px] text-red-500">Bitte zuerst unten ein Silo anlegen.</p>
+                    }
                 </div>
 
                 <div class="space-y-1">
@@ -86,10 +88,45 @@
             </div>
         </div>
 
+        <!-- Silos -->
+        <div class="mt-4 rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div class="border-b border-slate-100 bg-slate-50/50 px-6 py-4">
+                <h3 class="text-sm font-semibold text-slate-900">🏭 Silos</h3>
+            </div>
+            <div class="divide-y divide-slate-100">
+                @foreach (var s in siloBestaende)
+                {
+                    var siloId = s.SiloId;
+                    <div class="px-6 py-3 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="text-sm font-semibold text-slate-900">@s.Name</div>
+                            <div class="text-[11px] text-slate-500">@s.GeliefertKg.ToString("N0") kg geliefert · @s.UmgebuchtKg.ToString("N0") kg an Ställe · @s.AnzahlStaelle @(s.AnzahlStaelle == 1 ? "Stall" : "Ställe")</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg font-bold whitespace-nowrap @(s.BestandKg < 0 ? "text-red-600" : "text-slate-900")">@s.BestandKg.ToString("N0") kg</span>
+                            @if (s.GeliefertKg == 0 && s.AnzahlStaelle == 0)
+                            {
+                                <button class="text-red-500 hover:text-red-700 p-1" title="Silo löschen" @onclick="() => DeleteSilo(siloId)">✕</button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="border-t border-slate-100 px-6 py-4 flex gap-2">
+                <input type="text" maxlength="100" placeholder="Neues Silo, z. B. Silo Stall A" class="flex-1 min-w-0 rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="neuesSiloName" />
+                <button class="rounded-lg bg-slate-800 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-900 min-h-[40px]" @onclick="AddSilo">Anlegen</button>
+            </div>
+            @if (!string.IsNullOrEmpty(siloMessage))
+            {
+                <div class="px-6 pb-4 text-xs text-red-600">@siloMessage</div>
+            }
+            <p class="px-6 pb-4 text-[11px] text-slate-400">Welcher Stall aus welchem Silo beliefert wird, stellt man in der Stallverwaltung ein.</p>
+        </div>
+
         <!-- Gesamtübersicht -->
         <div class="mt-4 rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div class="border-b border-slate-100 bg-slate-50/50 px-6 py-4">
-                <h3 class="text-sm font-semibold text-slate-900">📊 Gesamtbilanz</h3>
+                <h3 class="text-sm font-semibold text-slate-900">📊 Gesamtbilanz Betrieb</h3>
             </div>
             <div class="p-6 grid grid-cols-2 gap-4 text-center">
                 <div>
@@ -116,7 +153,7 @@
                     <thead>
                         <tr class="bg-slate-50/80 text-slate-500 border-b border-slate-200 uppercase text-[10px] font-bold tracking-wider">
                             <th class="px-5 py-3">Datum</th>
-                            <th class="px-5 py-3">Stall</th>
+                            <th class="px-5 py-3">Ziel</th>
                             <th class="px-5 py-3 text-right">Menge (kg)</th>
                             <th class="px-5 py-3">Notiz</th>
                             <th class="px-5 py-3 text-right">Aktion</th>
@@ -135,13 +172,17 @@
                             <tr class="hover:bg-slate-50/50 transition-colors">
                                 <td class="px-5 py-3 font-medium text-slate-900 whitespace-nowrap">@d.Date.ToShortDateString()</td>
                                 <td class="px-5 py-3 text-slate-600">
-                                    @if (d.Stall != null)
+                                    @if (d.Silo != null)
                                     {
-                                        <span>@d.Stall.Name</span>
+                                        <span>@d.Silo.Name</span>
+                                    }
+                                    else if (d.Stall != null)
+                                    {
+                                        <span>@d.Stall.Name <span class="text-[10px] text-slate-400">(direkt, alt)</span></span>
                                     }
                                     else
                                     {
-                                        <span class="text-slate-400 italic">Global</span>
+                                        <span class="text-slate-400 italic">–</span>
                                     }
                                 </td>
                                 <td class="px-5 py-3 text-right font-mono font-semibold text-slate-900">@d.AmountKg.ToString("N0") kg</td>
@@ -166,7 +207,9 @@
 
 @code {
     private List<FeedDelivery> deliveries = new();
-    private List<Stall> stalls = new();
+    private List<LegelisteApp.Services.FutterBilanz.SiloBestand> siloBestaende = new();
+    private string neuesSiloName = "";
+    private string siloMessage = "";
     private FeedDelivery newDelivery = new() { Date = DateTime.Today, AmountKg = 0 };
     private string errorMessage = "";
     private string successMessage = "";
@@ -185,9 +228,12 @@
     private async Task LoadDataAsync()
     {
         using var context = await DbFactory.CreateDbContextAsync();
-        stalls = await context.Stalls.OrderBy(s => s.Name).ToListAsync();
+        siloBestaende = await LegelisteApp.Services.FutterBilanz.SiloBestaendeAsync(context);
+        if (newDelivery.SiloId == null || !siloBestaende.Any(s => s.SiloId == newDelivery.SiloId))
+            newDelivery.SiloId = siloBestaende.FirstOrDefault()?.SiloId;
         deliveries = await context.FeedDeliveries
             .Include(fd => fd.Stall)
+            .Include(fd => fd.Silo)
             .OrderByDescending(fd => fd.Date)
             .ToListAsync();
 
@@ -208,6 +254,12 @@
             errorMessage = "Bitte geben Sie eine Menge größer als 0 ein.";
             return;
         }
+        if (newDelivery.SiloId == null)
+        {
+            errorMessage = "Bitte ein Silo wählen.";
+            return;
+        }
+        newDelivery.StallId = null;
         if (newDelivery.Date > DateTime.Today)
         {
             errorMessage = "Datum darf nicht in der Zukunft liegen.";
@@ -219,7 +271,42 @@
         await context.SaveChangesAsync();
 
         successMessage = $"✓ Lieferung über {newDelivery.AmountKg:N0} kg am {newDelivery.Date.ToShortDateString()} gespeichert.";
-        newDelivery = new FeedDelivery { Date = DateTime.Today, AmountKg = 0 };
+        newDelivery = new FeedDelivery { Date = DateTime.Today, AmountKg = 0, SiloId = newDelivery.SiloId };
+        await LoadDataAsync();
+    }
+
+    private async Task AddSilo()
+    {
+        siloMessage = "";
+        var name = neuesSiloName.Trim();
+        if (name.Length == 0) { siloMessage = "Bitte einen Namen eingeben."; return; }
+        if (siloBestaende.Any(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)))
+        {
+            siloMessage = "Ein Silo mit diesem Namen gibt es schon.";
+            return;
+        }
+        using var context = await DbFactory.CreateDbContextAsync();
+        context.Silos.Add(new Silo { Name = name });
+        await context.SaveChangesAsync();
+        neuesSiloName = "";
+        await LoadDataAsync();
+    }
+
+    private async Task DeleteSilo(int id)
+    {
+        siloMessage = "";
+        using var context = await DbFactory.CreateDbContextAsync();
+        if (await context.FeedDeliveries.AnyAsync(f => f.SiloId == id) || await context.Stalls.AnyAsync(s => s.SiloId == id))
+        {
+            siloMessage = "Das Silo hat Lieferungen oder Ställe und kann nicht gelöscht werden.";
+            return;
+        }
+        var silo = await context.Silos.FindAsync(id);
+        if (silo != null)
+        {
+            context.Silos.Remove(silo);
+            await context.SaveChangesAsync();
+        }
         await LoadDataAsync();
     }
 

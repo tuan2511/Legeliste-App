@@ -110,7 +110,11 @@
             <div class="border-b border-slate-100 px-4 sm:px-6 py-4 flex flex-wrap gap-2 items-center justify-between">
                 <div>
                     <h3 class="text-base font-semibold text-slate-900">📦 Futterbestand-Verlauf</h3>
-                    <p class="text-sm text-slate-500">Letzte 30 Tage · Aktuell: <strong style="color:@GetBalanceColor()">@GetLastBalance().ToString("N0") kg</strong></p>
+                    <p class="text-sm text-slate-500">Ganzer Betrieb, letzte 30 Tage · Aktuell: <strong style="color:@GetBalanceColor()">@GetLastBalance().ToString("N0") kg</strong></p>
+                    @if (siloBestaende.Any())
+                    {
+                        <p class="text-xs text-slate-500 mt-0.5">@foreach (var s in siloBestaende) { <span class="mr-3">🏭 @s.Name: <strong class="@(s.BestandKg < 0 ? "text-red-600" : "text-slate-700")">@s.BestandKg.ToString("N0") kg</strong></span> }</p>
+                    }
                 </div>
                 <button class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-sm min-h-[36px]"
                         @onclick="() => OpenFeedDeliveryModal(0)">
@@ -170,7 +174,7 @@
                 <div class="rounded-xl border border-slate-200/50 bg-white p-5 shadow-sm col-span-full lg:col-span-1">
                     <div class="flex items-center justify-between pb-2">
                         <h3 class="text-sm font-medium text-slate-500">Futterbestand</h3>
-                        <button class="text-xs text-blue-600 hover:text-blue-800 font-medium" @onclick="() => OpenFeedDeliveryModal(detailStallId)">+ Lieferung</button>
+                        <span class="text-[10px] text-slate-400" title="Lieferungen an den Stall kommen über das Formular (Umbuchung aus dem Silo).">aus Formular</span>
                     </div>
                     <div class="flex items-center gap-3 mt-1">
                         @{
@@ -579,7 +583,8 @@
             <div class="w-full max-w-sm rounded-xl bg-white shadow-2xl overflow-hidden border border-slate-200">
                 <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                     <div>
-                        <h3 class="text-base font-bold text-slate-900">Futterlieferung eintragen</h3>
+                        <h3 class="text-base font-bold text-slate-900">Lieferung ins Silo eintragen</h3>
+                        <p class="text-xs text-slate-500">Lieferungen an die Ställe kommen über das Formular.</p>
                     </div>
                     <button @onclick="() => showFeedModal = false" class="p-1 text-slate-400 hover:text-slate-600 transition-colors">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -595,10 +600,9 @@
                         <input type="number" step="1" min="1" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="newFeedDelivery.AmountKg" placeholder="z.B. 2000" />
                     </div>
                     <div class="space-y-1">
-                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Stall (optional)</label>
-                        <select class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="newFeedDelivery.StallId">
-                            <option value="">Alle Стälle (globale Lieferung)</option>
-                            @foreach (var s in allStalls) { <option value="@s.Id">@s.Name</option> }
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Silo</label>
+                        <select class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/20" @bind="newFeedDelivery.SiloId">
+                            @foreach (var s in siloBestaende) { <option value="@s.SiloId">@s.Name</option> }
                         </select>
                     </div>
                     <div class="space-y-1">
@@ -705,6 +709,7 @@
     private bool showFeedModal = false;
     private FeedDelivery newFeedDelivery = new() { Date = DateTime.Today, AmountKg = 0 };
     private string feedSaveMessage = "";
+    private List<LegelisteApp.Services.FutterBilanz.SiloBestand> siloBestaende = new();
 
     // Futterbestand-Verlauf für das Diagramm
     private List<(DateTime Date, decimal BalanceKg)> inventoryHistory = new();
@@ -789,9 +794,13 @@
                 .Where(e => e.StallId == stall.Id && e.Date >= stall.Einstallungsdatum)
                 .Sum(e => e.FutterKg ?? 0);
 
-            var feedDelivered = await context.FeedDeliveries
-                .Where(fd => (fd.StallId == null || fd.StallId == stall.Id) && fd.Date >= stall.Einstallungsdatum)
-                .SumAsync(fd => fd.AmountKg);
+            // Zugang im Stall: Futterlieferungen aus dem Formular (Umbuchung aus dem Silo) + alte direkte Stall-Lieferungen
+            var feedDelivered = allHistoryEntries
+                    .Where(e => e.StallId == stall.Id && e.Date >= stall.Einstallungsdatum)
+                    .Sum(e => e.FutterlieferungKg ?? 0)
+                + await context.FeedDeliveries
+                    .Where(fd => fd.StallId == stall.Id && fd.SiloId == null && fd.Date >= stall.Einstallungsdatum)
+                    .SumAsync(fd => fd.AmountKg);
 
             stallStats.Add(new StallStatistic
             {
@@ -805,19 +814,35 @@
         }
 
         // Futterbestand-Verlauf für Diagramm (letzte 30 Tage, global)
+        siloBestaende = await LegelisteApp.Services.FutterBilanz.SiloBestaendeAsync(context);
         inventoryHistory.Clear();
         var allDeliveries = await context.FeedDeliveries
             .OrderBy(fd => fd.Date)
             .ToListAsync();
-        var totalDelivered = allDeliveries.Sum(fd => fd.AmountKg);
+        // Zugang für den Betrieb: Lieferungen ins Silo (bzw. alte direkte) + Formular-Lieferungen an Ställe ohne Silo.
+        // Umbuchungen Silo -> Stall ändern den Gesamtbestand nicht.
+        var stallsOhneSilo = allStalls.Where(s => s.SiloId == null).Select(s => s.Id).ToHashSet();
+        decimal ZugangAm(DateTime day) =>
+            allDeliveries.Where(fd => fd.Date.Date == day.Date).Sum(fd => fd.AmountKg)
+            + allHistoryEntries.Where(e => stallsOhneSilo.Contains(e.StallId) && e.Date.Date == day.Date).Sum(e => e.FutterlieferungKg ?? 0);
+        var totalDelivered = allDeliveries.Sum(fd => fd.AmountKg)
+            + allHistoryEntries.Where(e => stallsOhneSilo.Contains(e.StallId)).Sum(e => e.FutterlieferungKg ?? 0);
         var allConsumed = allHistoryEntries
             .Where(e => e.Status == EntryStatus.Freigegeben)
             .Sum(e => e.FutterKg ?? 0);
-        decimal runningBalance = totalDelivered;
+        // Stand vor dem 30-Tage-Fenster, damit der letzte Tag den aktuellen Bestand zeigt
+        decimal runningBalance = totalDelivered - allConsumed;
         for (int i = 29; i >= 0; i--)
         {
             var day = DateTime.Today.AddDays(-i);
-            var dayDelivered = allDeliveries.Where(fd => fd.Date.Date == day.Date).Sum(fd => fd.AmountKg);
+            runningBalance -= ZugangAm(day) - allHistoryEntries
+                .Where(e => e.Status == EntryStatus.Freigegeben && e.Date.Date == day.Date)
+                .Sum(e => e.FutterKg ?? 0);
+        }
+        for (int i = 29; i >= 0; i--)
+        {
+            var day = DateTime.Today.AddDays(-i);
+            var dayDelivered = ZugangAm(day);
             var dayConsumed = allHistoryEntries
                 .Where(e => e.Status == EntryStatus.Freigegeben && e.Date.Date == day.Date)
                 .Sum(e => e.FutterKg ?? 0);
@@ -1052,6 +1077,13 @@
             return;
         }
         
+        if (newFeedDelivery.SiloId == null)
+        {
+            feedSaveMessage = "Bitte ein Silo wählen (Silos anlegen auf der Seite Futterlieferungen).";
+            return;
+        }
+        newFeedDelivery.StallId = null;
+
         using var context = await DbFactory.CreateDbContextAsync();
         context.FeedDeliveries.Add(newFeedDelivery);
         await context.SaveChangesAsync();
@@ -1062,7 +1094,7 @@
 
     private void OpenFeedDeliveryModal(int stallId)
     {
-        newFeedDelivery = new FeedDelivery { StallId = stallId > 0 ? stallId : null, Date = DateTime.Today, AmountKg = 0 };
+        newFeedDelivery = new FeedDelivery { SiloId = siloBestaende.FirstOrDefault()?.SiloId, Date = DateTime.Today, AmountKg = 0 };
         feedSaveMessage = "";
         showFeedModal = true;
     }

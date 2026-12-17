@@ -215,6 +215,10 @@
                                 {
                                     <label class="block text-xs text-slate-500">Gelieferte Menge in kg</label>
                                     <InputNumber min="0" @bind-Value="model.FutterlieferungKg" class="block w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" placeholder="z. B. 500" />
+                                    @if (stalls.FirstOrDefault(s => s.Id == model.StallId)?.Silo is Silo futterSilo)
+                                    {
+                                        <p class="text-xs text-slate-500">Wird aus „@futterSilo.Name“ in diesen Stall umgebucht.</p>
+                                    }
                                 }
                             </div>
                         </div>
@@ -460,7 +464,7 @@
         }
         
         using var context = await DbFactory.CreateDbContextAsync();
-        stalls = await context.Stalls.OrderBy(s => s.Name).ToListAsync();
+        stalls = await context.Stalls.Include(s => s.Silo).OrderBy(s => s.Name).ToListAsync();
 
         var authState = await AuthStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;

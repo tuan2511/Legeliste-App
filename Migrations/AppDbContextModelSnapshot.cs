@@ -177,10 +177,15 @@ namespace LegelisteApp.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<int?>("SiloId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("StallId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SiloId");
 
                     b.HasIndex("StallId");
 
@@ -232,6 +237,24 @@ namespace LegelisteApp.Migrations
                     b.ToTable("OfflineKonflikte");
                 });
 
+            modelBuilder.Entity("LegelisteApp.Data.Models.Silo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Silos");
+                });
+
             modelBuilder.Entity("LegelisteApp.Data.Models.Stall", b =>
                 {
                     b.Property<int>("Id")
@@ -261,7 +284,12 @@ namespace LegelisteApp.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int?>("SiloId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("SiloId");
 
                     b.ToTable("Stalls");
                 });
@@ -366,9 +394,16 @@ namespace LegelisteApp.Migrations
 
             modelBuilder.Entity("LegelisteApp.Data.Models.FeedDelivery", b =>
                 {
+                    b.HasOne("LegelisteApp.Data.Models.Silo", "Silo")
+                        .WithMany()
+                        .HasForeignKey("SiloId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("LegelisteApp.Data.Models.Stall", "Stall")
                         .WithMany()
                         .HasForeignKey("StallId");
+
+                    b.Navigation("Silo");
 
                     b.Navigation("Stall");
                 });
@@ -392,6 +427,16 @@ namespace LegelisteApp.Migrations
                     b.Navigation("Stall");
                 });
 
+            modelBuilder.Entity("LegelisteApp.Data.Models.Stall", b =>
+                {
+                    b.HasOne("LegelisteApp.Data.Models.Silo", "Silo")
+                        .WithMany("Staelle")
+                        .HasForeignKey("SiloId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Silo");
+                });
+
             modelBuilder.Entity("LegelisteApp.Data.Models.StallDurchgang", b =>
                 {
                     b.HasOne("LegelisteApp.Data.Models.Stall", "Stall")
@@ -401,6 +446,11 @@ namespace LegelisteApp.Migrations
                         .IsRequired();
 
                     b.Navigation("Stall");
+                });
+
+            modelBuilder.Entity("LegelisteApp.Data.Models.Silo", b =>
+                {
+                    b.Navigation("Staelle");
                 });
 
             modelBuilder.Entity("LegelisteApp.Data.Models.Stall", b =>

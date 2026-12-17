@@ -16,6 +16,7 @@ public class AppDbContext : DbContext
     public DbSet<FeedDelivery> FeedDeliveries { get; set; }
     public DbSet<StallDurchgang> StallDurchgaenge { get; set; }
     public DbSet<OfflineKonflikt> OfflineKonflikte { get; set; }
+    public DbSet<Silo> Silos { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -31,6 +32,12 @@ public class AppDbContext : DbContext
             .HasOne(k => k.Creator).WithMany().HasForeignKey(k => k.CreatorId).OnDelete(DeleteBehavior.NoAction);
         modelBuilder.Entity<OfflineKonflikt>()
             .HasOne(k => k.Stall).WithMany().HasForeignKey(k => k.StallId).OnDelete(DeleteBehavior.Cascade);
+
+        // Ein Silo mit Lieferungen oder Ställen kann nicht gelöscht werden
+        modelBuilder.Entity<Stall>()
+            .HasOne(s => s.Silo).WithMany(s => s.Staelle).HasForeignKey(s => s.SiloId).OnDelete(DeleteBehavior.NoAction);
+        modelBuilder.Entity<FeedDelivery>()
+            .HasOne(f => f.Silo).WithMany().HasForeignKey(f => f.SiloId).OnDelete(DeleteBehavior.NoAction);
 
         // Archivierte Einträge bleiben erhalten, auch wenn ein Durchgang gelöscht würde
         modelBuilder.Entity<DailyEntry>()

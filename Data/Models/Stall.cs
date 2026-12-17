@@ -30,6 +30,11 @@ public class Stall
     [DataType(DataType.Date)]
     public DateTime? AusstallungsDatum { get; set; }
 
+    /// <summary>Silo, aus dem dieser Stall Futter bekommt (null = Lieferungen kommen direkt von auÃŸen).</summary>
+    public int? SiloId { get; set; }
+
+    public Silo? Silo { get; set; }
+
     public bool IstAusgestalltAm(DateTime date) => AusstallungsDatum is DateTime d && d.Date <= date.Date;
 
     // Navigation property
