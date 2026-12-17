@@ -24,6 +24,23 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.Name = "LegelisteAuthCookie";
         options.LoginPath = "/login";
         options.AccessDeniedPath = "/access-denied";
+        // Angemeldet bleiben: 14 Tage, verlängert sich bei Nutzung (Offline-Formular auf dem Handy)
+        options.ExpireTimeSpan = TimeSpan.FromDays(14);
+        options.SlidingExpiration = true;
+        // Deaktivierte oder gelöschte Benutzer verlieren ihre Anmeldung sofort, nicht erst nach 14 Tagen
+        options.Events.OnValidatePrincipal = async ctx =>
+        {
+            if (Path.HasExtension(ctx.Request.Path.Value)) return; // statische Dateien nicht prüfen
+            var idText = ctx.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var dbFactory = ctx.HttpContext.RequestServices.GetRequiredService<IDbContextFactory<AppDbContext>>();
+            await using var db = await dbFactory.CreateDbContextAsync();
+            var aktiv = int.TryParse(idText, out var id) && await db.Users.AnyAsync(u => u.Id == id && u.IsActive);
+            if (!aktiv)
+            {
+                ctx.RejectPrincipal();
+                await ctx.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
         // API (Offline-Formular) bekommt 401 statt Weiterleitung zur Login-Seite
         options.Events.OnRedirectToLogin = ctx =>
         {

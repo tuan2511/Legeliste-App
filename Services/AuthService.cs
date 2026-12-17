@@ -45,7 +45,9 @@ public class AuthService
 
         if (_httpContextAccessor.HttpContext != null)
         {
-            await _httpContextAccessor.HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+            // Dauerhaftes Cookie: Anmeldung hält 14 Tage (siehe Program.cs), auch wenn der Browser geschlossen wird
+            await _httpContextAccessor.HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal,
+                new AuthenticationProperties { IsPersistent = true });
             return true;
         }
 
