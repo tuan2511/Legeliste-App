@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./dark.css";
+@import "./fonts.css";
 
 @source "../Components/**/*.razor";
 @source "../wwwroot/**/*.js";
