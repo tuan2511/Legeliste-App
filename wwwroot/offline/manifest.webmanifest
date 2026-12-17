@@ -1,6 +1,6 @@
 {
-  "name": "Legeliste – Offline-Formular",
-  "short_name": "Legeliste",
+  "name": "LegelisteApp – Offline-Formular",
+  "short_name": "LegelisteApp",
   "start_url": "/offline/index.html",
   "scope": "/offline/",
   "display": "standalone",

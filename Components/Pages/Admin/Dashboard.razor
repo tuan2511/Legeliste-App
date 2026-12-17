@@ -43,10 +43,10 @@
     <!-- View Switcher (Subtabs) -->
     <div class="flex gap-2 p-1 bg-slate-100 rounded-lg w-fit">
         <button class="px-4 py-1.5 text-sm font-medium rounded-md transition-all @(statsSubTab == 1 ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-700")" @onclick="() => SetStatsSubTab(1)">
-            🏢 Gesamtbetrieb
+            <span class="inline-flex items-center gap-1.5"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1"/></svg>Gesamtbetrieb</span>
         </button>
         <button class="px-4 py-1.5 text-sm font-medium rounded-md transition-all @(statsSubTab == 2 ? "bg-white shadow-sm text-slate-900" : "text-slate-500 hover:text-slate-700")" @onclick="() => SetStatsSubTab(2)">
-            🏠 Stall-Detail
+            <span class="inline-flex items-center gap-1.5"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>Stall-Detail</span>
         </button>
     </div>
 
@@ -81,7 +81,7 @@
             <div class="rounded-xl border border-slate-200/50 bg-white p-5 shadow-sm">
                 <div class="flex items-center justify-between pb-2">
                     <h3 class="text-sm font-medium text-slate-500">Eier heute</h3>
-                    <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="11" stroke-width="2"/><ellipse cx="12" cy="10" rx="3" ry="4" stroke-width="2"/></svg>
+                    <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linejoin="round" d="M12 3c-3.5 0-7 5.5-7 10.5a7 7 0 0014 0C19 8.5 15.5 3 12 3z"/></svg>
                 </div>
                 <div class="text-2xl font-bold tracking-tight text-slate-900">@todayEggs.ToString("N0")</div>
             </div>
@@ -109,11 +109,11 @@
         <div class="rounded-xl border border-slate-200/50 bg-white shadow-sm overflow-hidden">
             <div class="border-b border-slate-100 px-4 sm:px-6 py-4 flex flex-wrap gap-2 items-center justify-between">
                 <div>
-                    <h3 class="text-base font-semibold text-slate-900">📦 Futterbestand-Verlauf</h3>
+                    <h3 class="text-base font-semibold text-slate-900"><svg class="inline-block h-5 w-5 -mt-0.5 mr-1 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>Futterbestand-Verlauf</h3>
                     <p class="text-sm text-slate-500">Ganzer Betrieb, letzte 30 Tage · Aktuell: <strong style="color:@GetBalanceColor()">@GetLastBalance().ToString("N0") kg</strong></p>
                     @if (siloBestaende.Any())
                     {
-                        <p class="text-xs text-slate-500 mt-0.5">@foreach (var s in siloBestaende) { <span class="mr-3">🏭 @s.Name: <strong class="@(s.BestandKg < 0 ? "text-red-600" : "text-slate-700")">@s.BestandKg.ToString("N0") kg</strong></span> }</p>
+                        <p class="text-xs text-slate-500 mt-0.5">@foreach (var s in siloBestaende) { <span class="mr-3"><svg class="inline-block h-4 w-4 align-[-3px] mr-0.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V8a5 5 0 0110 0v13M5 21h14M7 12h10M7 16h10"/></svg> @s.Name: <strong class="@(s.BestandKg < 0 ? "text-red-600" : "text-slate-700")">@s.BestandKg.ToString("N0") kg</strong></span> }</p>
                     }
                 </div>
                 <button class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-marke-600 rounded-lg hover:bg-marke-700 transition-colors shadow-sm min-h-[36px]"
@@ -276,7 +276,7 @@
                                         @if (entry.FutterlieferungKg.HasValue)
                                         {
                                             <span class="text-[10px] text-marke-600 font-bold flex items-center gap-0.5 mt-0.5" title="Futterlieferung">
-                                                🚚 @entry.FutterlieferungKg.Value.ToString("N0")
+                                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7M7.5 18.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17.5 18.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg> @entry.FutterlieferungKg.Value.ToString("N0")
                                             </span>
                                         }
                                     </div>
@@ -320,7 +320,7 @@
             @if (isAdmin)
             {
                 <button class="inline-flex items-center gap-2 rounded-lg bg-marke-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-marke-700" @onclick="ExportLast7Days">Export (Excel)</button>
-                <a href="api/backup" download data-enhance-nav="false" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50" title="Alle Daten als ZIP-Datei herunterladen und sicher ablegen (ohne Passwörter)">💾 Komplett-Backup</a>
+                <a href="api/backup" download data-enhance-nav="false" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50" title="Alle Daten als ZIP-Datei herunterladen und sicher ablegen (ohne Passwörter)"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Komplett-Backup</a>
             }
         </div>
         
@@ -389,7 +389,7 @@
                                     @if (entry.FutterlieferungKg.HasValue)
                                     {
                                         <span class="text-[9px] text-marke-600 font-bold bg-marke-50 px-1 rounded flex items-center gap-0.5 mt-0.5" title="Futterlieferung">
-                                            🚚 @entry.FutterlieferungKg.Value.ToString("N0")
+                                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7M7.5 18.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17.5 18.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg> @entry.FutterlieferungKg.Value.ToString("N0")
                                         </span>
                                     }
                                 </div>

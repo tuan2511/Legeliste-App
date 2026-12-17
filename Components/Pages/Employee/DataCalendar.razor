@@ -87,6 +87,8 @@
                 var isFuture = date.Date > DateTime.Today;
                 var isDraft = !isCompleted && !isFuture && existingEntries.ContainsKey(date.Date);
                 var isMissing = !isCompleted && !isFuture && !isDraft;
+                // Nur die letzten Tage kräftig rot zeigen; ältere Lücken gedämpft, sonst ist der ganze Monat rot.
+                var isAltFehlend = isMissing && date.Date < DateTime.Today.AddDays(-2);
 
                 <div class="relative bg-white p-1 sm:p-2 h-14 sm:h-32 group transition-all @((isMissing || isDraft) ? (isDraft ? "hover:bg-amber-50 cursor-pointer" : "hover:bg-rose-50 cursor-pointer") : "")"
                      @onclick="() => OnDayClick(date)">
@@ -110,7 +112,7 @@
                         }
                         else if (isMissing)
                         {
-                            <div class="flex flex-col items-center justify-center rounded-lg bg-rose-50 py-1 sm:py-2 text-rose-600 transition-transform group-hover:scale-105">
+                            <div class="flex flex-col items-center justify-center rounded-lg bg-rose-50 py-1 sm:py-2 text-rose-600 transition-all group-hover:scale-105 @(isAltFehlend ? "opacity-45 group-hover:opacity-100" : "")">
                                 <svg class="h-4 w-4 sm:h-5 sm:w-5 sm:mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                                 <span class="hidden sm:inline text-[10px] font-bold uppercase">Nachtragen</span>
                             </div>
