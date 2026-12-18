@@ -1,0 +1,8 @@
+@inject NavigationManager NavigationManager
+
+@code {
+    // Schickt Nicht-Angemeldete zur Login-Seite. replace: true, damit die geschützte Adresse
+    // nicht im Verlauf bleibt und "Zurück" nicht wieder dorthin führt
+    protected override void OnInitialized()
+        => NavigationManager.NavigateTo("/login", forceLoad: true, replace: true);
+}

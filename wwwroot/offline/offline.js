@@ -63,29 +63,37 @@
     // ---------- Stammdaten ----------
     async function stammdatenLaden() {
         stammdaten = lesen(KEY_DATEN, null);
-        anzeigen();
-        if (!navigator.onLine) return;
+        if (!navigator.onLine) { anzeigen(); return; }
+        // Mit Netz zuerst die Anmeldung prüfen, damit Abgemeldete das Formular gar nicht erst sehen.
+        // Bei schwachem Netz nach 3 s die gespeicherten Daten zeigen (wie ohne Netz).
+        const warten = setTimeout(anzeigen, 3000);
         try {
             const r = await fetch('/api/offline/stammdaten', { credentials: 'same-origin', cache: 'no-store' });
-            if (r.status === 401) {
-                if (!stammdaten) {
-                    $('keineDaten').classList.remove('hidden');
-                } else {
-                    meldung('Sie sind nicht angemeldet. Eintragen geht trotzdem, zum Senden bitte <a class="font-semibold underline" href="/login">anmelden</a> und dieses Formular wieder öffnen.', 'warnung');
-                }
-                return;
+            if (r.status === 401) { clearTimeout(warten); zurAnmeldung(); return; }
+            // 403: Start-Passwort muss erst geändert werden
+            if (r.status === 403) { clearTimeout(warten); location.replace('/passwort-aendern'); return; }
+            if (r.ok) {
+                stammdaten = await r.json();
+                schreiben(KEY_DATEN, stammdaten);
             }
-            if (!r.ok) return;
-            stammdaten = await r.json();
-            schreiben(KEY_DATEN, stammdaten);
-            anzeigen();
         } catch { /* kein Netz: gespeicherte Daten nutzen */ }
+        clearTimeout(warten);
+        anzeigen();
+    }
+
+    // Nicht angemeldet: Stammdaten (Ställe, Benutzername) aus dem Gerät löschen und zur Anmeldung.
+    // Noch nicht gesendete Einträge bleiben im Gerät und werden nach dem Anmelden gesendet.
+    function zurAnmeldung() {
+        localStorage.removeItem(KEY_DATEN);
+        stammdaten = null;
+        $('formular').classList.add('hidden');
+        location.replace('/login');
     }
 
     function anzeigen() {
         if (!stammdaten) {
             $('formular').classList.add('hidden');
-            if (!navigator.onLine) $('keineDaten').classList.remove('hidden');
+            $('keineDaten').classList.remove('hidden');
             return;
         }
         $('keineDaten').classList.add('hidden');
@@ -341,6 +349,8 @@
 
         window.addEventListener('online', () => { netzAnzeige(); stammdatenLaden().then(senden); });
         window.addEventListener('offline', netzAnzeige);
+        // Seite kommt per "Zurück" aus dem Browser-Speicher: Anmeldung erneut prüfen
+        window.addEventListener('pageshow', ev => { if (ev.persisted) stammdatenLaden(); });
         document.addEventListener('visibilitychange', () => { if (!document.hidden) senden(); });
         setInterval(senden, 60000);
 

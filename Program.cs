@@ -27,7 +27,6 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     {
         options.Cookie.Name = "LegelisteAuthCookie";
         options.LoginPath = "/login";
-        options.AccessDeniedPath = "/access-denied";
         // Angemeldet bleiben: 14 Tage, verlängert sich bei Nutzung (Offline-Formular auf dem Handy)
         options.ExpireTimeSpan = TimeSpan.FromDays(14);
         options.SlidingExpiration = true;
@@ -52,13 +51,16 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Events.OnRedirectToLogin = ctx =>
         {
             if (ctx.Request.Path.StartsWithSegments("/api")) ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            else ctx.Response.Redirect(ctx.RedirectUri);
+            // Immer schlicht /login (ohne ?ReturnUrl=…): Die Login-Seite nutzt die Rücksprungadresse nicht,
+            // und nach dem Abmelden soll die Adresse beim Zurück-Navigieren auf /login bleiben
+            else ctx.Response.Redirect(ctx.Request.PathBase + "/login");
             return Task.CompletedTask;
         };
         options.Events.OnRedirectToAccessDenied = ctx =>
         {
             if (ctx.Request.Path.StartsWithSegments("/api")) ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
-            else ctx.Response.Redirect(ctx.RedirectUri);
+            // Keine eigene "Zugriff verweigert"-Seite: zurück zur Startseite, die je nach Rolle weiterleitet
+            else ctx.Response.Redirect(ctx.Request.PathBase + "/");
             return Task.CompletedTask;
         };
     });
