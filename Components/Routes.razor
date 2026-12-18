@@ -3,7 +3,15 @@
         <Found Context="routeData">
             <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
                 <NotAuthorized>
-                    <p role="alert">Du bist nicht berechtigt, auf diese Seite zuzugreifen.</p>
+                    @if (context.User.Identity?.IsAuthenticated != true)
+                    {
+                        <!-- Nicht (mehr) angemeldet, z. B. nach Abmelden in einem anderen Tab: zur Anmeldung -->
+                        <LegelisteApp.Components.Layout.ZurAnmeldung />
+                    }
+                    else
+                    {
+                        <p role="alert">Du bist nicht berechtigt, auf diese Seite zuzugreifen.</p>
+                    }
                 </NotAuthorized>
             </AuthorizeRouteView>
             <FocusOnNavigate RouteData="routeData" Selector="h1" />
