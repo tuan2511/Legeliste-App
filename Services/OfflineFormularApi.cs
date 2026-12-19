@@ -49,6 +49,25 @@ public static class OfflineFormularApi
                 .GroupBy(e => e.StallId)
                 .Select(g => g.OrderByDescending(e => e.Date).Select(e => new { e.StallId, e.LichtVon, e.LichtBis }).First())
                 .ToListAsync();
+            // Auslaufzeiten vom letzten Eintrag je Stall (auch "kein Auslauf"), wie im normalen Formular
+            var letzteAuslauf = await context.DailyEntries.AsNoTracking()
+                .Where(e => e.DurchgangId == null)
+                .GroupBy(e => e.StallId)
+                .Select(g => g.OrderByDescending(e => e.Date).Select(e => new
+                {
+                    e.StallId,
+                    e.Auslaufzeit1Von, e.Auslaufzeit1Bis, e.Auslaufzeit2Von, e.Auslaufzeit2Bis,
+                    e.Auslaufzeit3Von, e.Auslaufzeit3Bis, e.Auslaufzeit4Von, e.Auslaufzeit4Bis
+                }).First())
+                .ToListAsync();
+            var auslaufJeStall = letzteAuslauf.ToDictionary(a => a.StallId, a => new[]
+                {
+                    (Von: a.Auslaufzeit1Von, Bis: a.Auslaufzeit1Bis), (Von: a.Auslaufzeit2Von, Bis: a.Auslaufzeit2Bis),
+                    (Von: a.Auslaufzeit3Von, Bis: a.Auslaufzeit3Bis), (Von: a.Auslaufzeit4Von, Bis: a.Auslaufzeit4Bis)
+                }
+                .Where(z => !string.IsNullOrEmpty(z.Von) || !string.IsNullOrEmpty(z.Bis))
+                .Select(z => new { von = z.Von, bis = z.Bis })
+                .ToList());
 
             return Results.Ok(new
             {
@@ -61,7 +80,9 @@ public static class OfflineFormularApi
                     zyklusTage = s.FutterWasserZyklusTage,
                     ausstallungsDatum = s.AusstallungsDatum?.ToString("yyyy-MM-dd"),
                     lichtVon = letzteLicht.FirstOrDefault(l => l.StallId == s.Id)?.LichtVon,
-                    lichtBis = letzteLicht.FirstOrDefault(l => l.StallId == s.Id)?.LichtBis
+                    lichtBis = letzteLicht.FirstOrDefault(l => l.StallId == s.Id)?.LichtBis,
+                    // null = noch kein Eintrag, [] = zuletzt kein Auslauf
+                    auslauf = auslaufJeStall.GetValueOrDefault(s.Id)
                 })
             });
         });

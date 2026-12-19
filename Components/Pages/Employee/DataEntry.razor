@@ -259,6 +259,33 @@
                             </div>
                             <div class="space-y-2">
                                 <label class="block text-sm font-medium text-slate-700">Auslaufzeit</label>
+                                @if (bisherigerAuslauf != null)
+                                {
+                                    <!-- Wie bei der Lichtzeit: Auslaufzeiten vom letzten Eintrag des Stalls übernehmen.
+                                         "Kein Auslauf" (z. B. Stallpflicht wegen Vogelgrippe) zählt auch als Stand -->
+                                    <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2">
+                                        <p class="text-sm text-slate-700">
+                                            @if (bisherigerAuslauf.Count == 0)
+                                            {
+                                                <span>Zuletzt <strong>kein Auslauf</strong>. So beibehalten?</span>
+                                            }
+                                            else
+                                            {
+                                                <span>Aktuelle Auslaufzeit@(bisherigerAuslauf.Count > 1 ? "en" : "") (<strong>@string.Join(", ", bisherigerAuslauf.Select(a => $"{KurzeZeit(a.Von)} – {KurzeZeit(a.Bis)} Uhr"))</strong>) beibehalten?</span>
+                                            }
+                                        </p>
+                                        <div class="flex gap-6">
+                                            <label class="flex items-center gap-2 text-sm text-slate-700">
+                                                <input type="radio" name="auslaufBeibehalten" checked="@auslaufBeibehalten" @onchange="() => SetAuslaufBeibehalten(true)" /> Ja
+                                            </label>
+                                            <label class="flex items-center gap-2 text-sm text-slate-700">
+                                                <input type="radio" name="auslaufBeibehalten" checked="@(!auslaufBeibehalten)" @onchange="() => SetAuslaufBeibehalten(false)" /> Nein, ändern
+                                            </label>
+                                        </div>
+                                    </div>
+                                }
+                                @if (!auslaufBeibehalten || bisherigerAuslauf == null)
+                                {
                                 <div class="space-y-3 mt-2">
                                     @for (int i = 0; i < auslaufzeitAnzahl; i++)
                                     {
@@ -282,6 +309,7 @@
                                 @if (auslaufzeitAnzahl < 4)
                                 {
                                     <button type="button" @onclick="() => auslaufzeitAnzahl++" class="text-sm font-medium text-marke-600 hover:text-marke-700">+ Weitere Auslaufzeit</button>
+                                }
                                 }
                             </div>
                             <div class="space-y-2">
@@ -423,6 +451,9 @@
     private string? bisherigeLichtBis;
     private bool lichtBeibehalten = true;
     private (int StallId, DateTime Date)? lichtGeladenFuer;
+    // Auslaufzeiten vom letzten Eintrag des Stalls; null = kein früherer Eintrag, leer = zuletzt kein Auslauf
+    private List<(string? Von, string? Bis)>? bisherigerAuslauf;
+    private bool auslaufBeibehalten;
     private bool isSuccess = false;
     private bool showStallError = false;
     private bool entryAlreadyExists = false;
@@ -547,7 +578,46 @@
             model.LichtVon = letzte.LichtVon;
             model.LichtBis = letzte.LichtBis;
         }
+
+        // Auslaufzeiten: letzter Eintrag des laufenden Durchgangs, auch wenn er keinen Auslauf hatte
+        var letzterEintrag = await context.DailyEntries
+            .Where(e => e.StallId == model.StallId && e.Date < model.Date.Date && e.DurchgangId == null)
+            .OrderByDescending(e => e.Date)
+            .Select(e => new
+            {
+                e.Auslaufzeit1Von, e.Auslaufzeit1Bis, e.Auslaufzeit2Von, e.Auslaufzeit2Bis,
+                e.Auslaufzeit3Von, e.Auslaufzeit3Bis, e.Auslaufzeit4Von, e.Auslaufzeit4Bis
+            })
+            .FirstOrDefaultAsync();
+        bisherigerAuslauf = letzterEintrag == null ? null : new List<(string? Von, string? Bis)>
+            {
+                (letzterEintrag.Auslaufzeit1Von, letzterEintrag.Auslaufzeit1Bis),
+                (letzterEintrag.Auslaufzeit2Von, letzterEintrag.Auslaufzeit2Bis),
+                (letzterEintrag.Auslaufzeit3Von, letzterEintrag.Auslaufzeit3Bis),
+                (letzterEintrag.Auslaufzeit4Von, letzterEintrag.Auslaufzeit4Bis)
+            }.Where(a => !string.IsNullOrEmpty(a.Von) || !string.IsNullOrEmpty(a.Bis)).ToList();
+        auslaufBeibehalten = bisherigerAuslauf != null;
+        if (bisherigerAuslauf != null) AuslaufUebernehmen();
     }
+
+    private void SetAuslaufBeibehalten(bool beibehalten)
+    {
+        auslaufBeibehalten = beibehalten;
+        if (beibehalten) AuslaufUebernehmen();
+    }
+
+    // Formular auf die bisherigen Auslaufzeiten setzen (bei "Nein, ändern" bleiben sie zum Bearbeiten stehen)
+    private void AuslaufUebernehmen()
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            model.AuslaufzeitVon[i] = i < bisherigerAuslauf!.Count ? LeerAlsNull(KurzeZeit(bisherigerAuslauf[i].Von)) : null;
+            model.AuslaufzeitBis[i] = i < bisherigerAuslauf.Count ? LeerAlsNull(KurzeZeit(bisherigerAuslauf[i].Bis)) : null;
+        }
+        auslaufzeitAnzahl = Math.Max(1, bisherigerAuslauf!.Count);
+    }
+
+    private static string? LeerAlsNull(string s) => s == "" ? null : s;
 
     private static string KurzeZeit(string? zeit) =>
         zeit != null && zeit.Length >= 5 ? zeit[..5] : zeit ?? "";
@@ -696,6 +766,8 @@
         isSuccess = false;
         missingPreviousDayData = false;
         lichtGeladenFuer = null;
+        bisherigerAuslauf = null;
+        auslaufBeibehalten = false;
         futterGeliefert = false;
     }
 

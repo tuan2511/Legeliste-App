@@ -136,8 +136,17 @@
 
                 <div class="space-y-2">
                     <span class="block text-sm font-medium text-slate-700">Auslaufzeiten</span>
-                    <div id="auslaufzeiten" class="space-y-2"></div>
-                    <button type="button" id="plusAuslauf" class="py-2 text-sm font-medium text-marke-600">+ Auslaufzeit</button>
+                    <div id="auslaufFrage" class="hidden space-y-2">
+                        <p class="text-sm text-slate-700" id="auslaufBisher"></p>
+                        <div class="flex gap-6 text-sm">
+                            <label class="flex items-center gap-2"><input type="radio" name="auslaufGleich" value="ja" checked /> Ja</label>
+                            <label class="flex items-center gap-2"><input type="radio" name="auslaufGleich" value="nein" /> Nein, ändern</label>
+                        </div>
+                    </div>
+                    <div id="auslaufFelder" class="space-y-2">
+                        <div id="auslaufzeiten" class="space-y-2"></div>
+                        <button type="button" id="plusAuslauf" class="py-2 text-sm font-medium text-marke-600">+ Auslaufzeit</button>
+                    </div>
                 </div>
             </section>
 
