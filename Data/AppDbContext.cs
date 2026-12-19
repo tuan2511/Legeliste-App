@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
     public DbSet<StallDurchgang> StallDurchgaenge { get; set; }
     public DbSet<OfflineKonflikt> OfflineKonflikte { get; set; }
     public DbSet<Silo> Silos { get; set; }
+    public DbSet<LieferZaehlerReset> LieferZaehlerResets { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

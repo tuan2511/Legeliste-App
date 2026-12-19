@@ -17,7 +17,7 @@ namespace LegelisteApp.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.0")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -190,6 +190,29 @@ namespace LegelisteApp.Migrations
                     b.HasIndex("StallId");
 
                     b.ToTable("FeedDeliveries");
+                });
+
+            modelBuilder.Entity("LegelisteApp.Data.Models.LieferZaehlerReset", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("StartwertKg")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("ZurueckgesetztAm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ZurueckgesetztVon")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LieferZaehlerResets");
                 });
 
             modelBuilder.Entity("LegelisteApp.Data.Models.OfflineKonflikt", b =>
