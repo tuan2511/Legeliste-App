@@ -1,5 +1,5 @@
 // Offline-Formular (Notion: "Offline-Formular")
-// - Stammdaten (Ställe, Zyklus, letzte Lichtzeit) werden bei Netz geladen und im Gerät gespeichert.
+// - Stammdaten (Ställe, Zyklus, letzte Licht- und Auslaufzeiten) werden bei Netz geladen und im Gerät gespeichert.
 // - Gespeicherte Einträge kommen in eine Warteschlange im Gerät und werden gesendet, sobald Netz da ist.
 // - Gibt es für Stall + Tag schon einen Eintrag, überschreibt der Server nichts; der Admin bekommt einen Hinweis.
 (function () {
@@ -127,7 +127,11 @@
         } else {
             hinweis.classList.add('hidden');
         }
+        lichtSetzen(s);
+        auslaufSetzen(s);
+    }
 
+    function lichtSetzen(s) {
         if (s && s.lichtVon && s.lichtBis) {
             $('lichtBisher').textContent = `${kurzeZeit(s.lichtVon)} – ${kurzeZeit(s.lichtBis)} Uhr`;
             $('lichtFrage').classList.remove('hidden');
@@ -138,6 +142,36 @@
             $('lichtFrage').classList.add('hidden');
         }
         lichtFelderAnzeigen();
+    }
+
+    function auslaufSetzen(s) {
+        // Auslaufzeiten wie die Lichtzeit: vom letzten Eintrag übernehmen (auch "kein Auslauf")
+        $('auslaufzeiten').innerHTML = '';
+        if (s && Array.isArray(s.auslauf)) {
+            $('auslaufBisher').innerHTML = s.auslauf.length === 0
+                ? 'Zuletzt <strong>kein Auslauf</strong>. Bleibt es so?'
+                : 'Bisherige Auslaufzeit' + (s.auslauf.length > 1 ? 'en' : '') + ': <strong>'
+                    + s.auslauf.map(a => esc(kurzeZeit(a.von) || '?') + ' – ' + esc(kurzeZeit(a.bis) || '?') + ' Uhr').join(', ')
+                    + '</strong>. Bleibt es so?';
+            $('auslaufFrage').classList.remove('hidden');
+            document.querySelector('input[name=auslaufGleich][value=ja]').checked = true;
+            s.auslauf.forEach(a => {
+                zeitZeile('auslaufzeiten', true);
+                const zeile = $('auslaufzeiten').lastElementChild;
+                zeile.querySelector('.von').value = kurzeZeit(a.von);
+                zeile.querySelector('.bis').value = kurzeZeit(a.bis);
+            });
+        } else {
+            $('auslaufFrage').classList.add('hidden');
+        }
+        plusKnoepfe();
+        auslaufFelderAnzeigen();
+    }
+
+    function auslaufFelderAnzeigen() {
+        const fragtNach = !$('auslaufFrage').classList.contains('hidden');
+        const gleich = document.querySelector('input[name=auslaufGleich]:checked')?.value === 'ja';
+        $('auslaufFelder').classList.toggle('hidden', fragtNach && gleich);
     }
 
     function lichtFelderAnzeigen() {
@@ -329,12 +363,17 @@
         $('stall').addEventListener('change', stallGewaehlt);
         document.querySelectorAll('input[name=lichtGleich]').forEach(r => r.addEventListener('change', () => {
             lichtFelderAnzeigen();
-            if (document.querySelector('input[name=lichtGleich]:checked').value === 'ja') stallGewaehlt();
+            if (document.querySelector('input[name=lichtGleich]:checked').value === 'ja') lichtSetzen(aktuellerStall());
         }));
         document.querySelectorAll('input[name=geliefert]').forEach(r => r.addEventListener('change', () => {
             const ja = document.querySelector('input[name=geliefert]:checked').value === 'ja';
             $('lieferung').classList.toggle('hidden', !ja);
             if (!ja) $('lieferung').value = '';
+        }));
+        document.querySelectorAll('input[name=auslaufGleich]').forEach(r => r.addEventListener('change', () => {
+            // "Ja" setzt die bisherigen Zeiten wieder ein; "Nein" lässt sie zum Bearbeiten stehen
+            if (document.querySelector('input[name=auslaufGleich]:checked').value === 'ja') auslaufSetzen(aktuellerStall());
+            else auslaufFelderAnzeigen();
         }));
         $('plusKontrolle').onclick = () => zeitZeile('kontrollzeiten', false);
         $('plusAuslauf').onclick = () => zeitZeile('auslaufzeiten', true);
